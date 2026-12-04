@@ -172,7 +172,7 @@
                 }
             }
         </style>
-    </head>
+    <style>#ks-err{color:#dc2626;font:600 15px/1.4 system-ui,sans-serif;margin:14px 0 0;text-align:center}.ks-shake{animation:ks-shake .45s}@keyframes ks-shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}</style></head>
 
     <body class="staticrypt-body">
         <div id="staticrypt_loading" class="staticrypt-spinner-container">
@@ -881,10 +881,19 @@ exports.init = init;
                 const password = document.getElementById("staticrypt-password").value,
                     isRememberChecked = document.getElementById("staticrypt-remember").checked;
 
-                const { isSuccessful } = await staticrypt.handleDecryptionOfPage(password, isRememberChecked);
-
-                if (!isSuccessful) {
-                    alert(templateError);
+                const tries = [...new Set([password, password.toUpperCase(), password.toLowerCase()])];
+                let ok = false;
+                for (const t of tries) {
+                    ({ isSuccessful: ok } = await staticrypt.handleDecryptionOfPage(t, isRememberChecked));
+                    if (ok) break;
+                }
+                if (!ok) {
+                    const f = document.querySelector(".staticrypt-form");
+                    let m = document.getElementById("ks-err");
+                    if (!m) { m = document.createElement("p"); m.id = "ks-err"; document.getElementById("staticrypt-form").after(m); }
+                    m.textContent = "Wrong password. Try again.";
+                    f.classList.remove("ks-shake"); void f.offsetWidth; f.classList.add("ks-shake");
+                    const i = document.getElementById("staticrypt-password"); i.select();
                 }
             });
         </script>
