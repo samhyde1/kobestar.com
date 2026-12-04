@@ -31,14 +31,15 @@ h1{margin:0;font-size:clamp(44px,7vw,80px);line-height:1;letter-spacing:-.045em;
 .law .foot{margin-top:auto;font:12px "Geist Mono",monospace;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
 .empty{color:var(--mute);margin-top:24px}
 footer{margin-top:56px;color:var(--mute);font-size:13px}
-dialog{width:min(760px,calc(100% - 24px));max-height:calc(100dvh - 48px);border:1px solid var(--line);border-radius:18px;background:#0c0c0e;color:var(--ink);padding:0}
+dialog{width:min(760px,calc(100% - 24px));height:min(760px,calc(100dvh - 48px));border:1px solid var(--line);border-radius:18px;background:#0c0c0e;color:var(--ink);padding:0;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(3px)}
-.dh{position:sticky;top:0;display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:22px 26px 14px;background:#0c0c0e;border-bottom:1px solid var(--line);z-index:2}
+.dh{flex:none;display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:22px 26px 14px;background:#0c0c0e;border-bottom:1px solid var(--line);z-index:2}
 .dh h2{margin:0;font-size:26px;letter-spacing:-.02em;line-height:1.15}
 .dh .g{font:12px "Geist Mono",monospace;color:var(--mute);margin-bottom:6px}
 .x{width:40px;height:40px;flex:none;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font-size:20px;cursor:pointer}
-.mtabs{display:flex;gap:8px;padding:14px 26px 0}
-.body{padding:8px 26px 28px;font-size:16px}
+.mtabs{display:flex;gap:8px;padding:14px 26px 0;flex:none}
+.body{padding:8px 26px 28px;font-size:16px;overflow-y:auto;flex:1 1 auto}
 .body a{color:var(--ink);text-underline-offset:3px}
 .body blockquote{margin:16px 0;padding:4px 0 4px 16px;border-left:2px solid var(--ink);color:#e4e4e7}
 .body code{font:14px "Geist Mono",monospace;background:var(--hover);padding:1px 5px;border-radius:5px}
@@ -52,7 +53,7 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(3px)}
 .srcline{margin:10px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .srcline .k{font:11px "Geist Mono",monospace;color:var(--mute);letter-spacing:.08em;display:block;margin-bottom:2px}
 .srcline a{word-break:break-all}
-.nav{display:flex;justify-content:space-between;gap:12px;padding:0 26px 24px}
+.nav{display:flex;justify-content:space-between;gap:12px;padding:0 26px 24px;flex:none}
 .nav button{background:none;border:none;color:var(--mute);font:14px Geist,sans-serif;cursor:pointer;padding:0}
 .nav button:hover{color:var(--ink)}
 </style></head><body>
