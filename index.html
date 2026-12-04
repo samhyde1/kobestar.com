@@ -22,9 +22,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 
 header{position:fixed;top:0;left:0;right:0;z-index:5;height:60px;display:flex;align-items:center;gap:28px;padding:0 max(3vw,16px);border-bottom:1px solid var(--line);background:rgba(9,9,11,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;letter-spacing:-.01em}
-.dot{width:22px;height:22px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
-.dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--bg)}
+.brand{font-weight:700;font-size:17px;letter-spacing:-.03em}
 nav{display:flex;gap:2px;align-items:center}
 nav>a,nav>.lib>button{padding:7px 11px;border-radius:7px;color:var(--mute);font-size:14px;display:flex;align-items:center;gap:6px;min-height:36px}
 nav>a:hover,nav>.lib>button:hover,.lib.open>button{color:var(--ink);background:var(--hover)}
@@ -75,7 +73,7 @@ h1{margin:0;font-weight:600;font-size:clamp(48px,9vw,124px);line-height:1;letter
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <header id="hd">
-  <a class="brand" href="#"><span class="dot"></span>kobestar</a>
+  <a class="brand" href="/">kobestar</a>
   <nav id="nav">
     <a href="#">Docs</a>
     <a href="#">Resources</a>
@@ -112,14 +110,14 @@ h1{margin:0;font-weight:600;font-size:clamp(48px,9vw,124px);line-height:1;letter
 <script>
 {
 const groups=[
-  ["Components",[["Text effects",97],["Blocks",""],["UI components",""],["Dots","242"],["Navigation menus",""]]],
+  ["Components",[["Text effects",97,"/libraries/text-effects/"],["Blocks",""],["UI components",""],["Dots","242"],["Navigation menus",""]]],
   ["Motion",[["Typography animations",""],["Dossier animation",""],["Diagram explainer",""],["Animation libraries",""]]],
   ["Surfaces",[["Gradients",""],["Textures",""],["Noisy video texture",""],["Filaments",""],["Geometry",""]]],
   ["Brand",[["Logos",""],["Icons",""],["Famous brand design systems",""],["Sam's rules for design",""]]],
   ["Structure",[["Wireframes",300],["Sitemaps",""],["Draw.io template",""]]]
 ];
 const megaIn=document.getElementById('megaIn');
-megaIn.innerHTML=groups.map(([g,items])=>`<div><h4>${g}</h4>${items.map(([n,c])=>`<a href="#" data-lib="${n}">${n}<span>${c}</span></a>`).join('')}</div>`).join('');
+megaIn.innerHTML=groups.map(([g,items])=>`<div><h4>${g}</h4>${items.map(([n,c,u])=>`<a href="${u||'#'}" data-lib="${n}"${u?' data-live="1"':''}>${n}<span>${c}</span></a>`).join('')}</div>`).join('');
 
 const lib=document.getElementById('lib'),libBtn=document.getElementById('libBtn');
 const hd=document.getElementById('hd'),menuBtn=document.getElementById('menuBtn');
@@ -129,7 +127,7 @@ document.addEventListener('click',e=>{if(!lib.contains(e.target)){lib.classList.
 document.querySelectorAll('nav>a').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
 
 const gate=document.getElementById('gate'),pw=document.getElementById('pw'),err=document.getElementById('err'),gt=document.getElementById('gt'),gs=document.getElementById('gs');
-megaIn.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
+megaIn.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||a.dataset.live)return;e.preventDefault();
   gt.textContent=a.dataset.lib;err.textContent='';pw.value='';gs.textContent='Enter the password to open this library.';gate.classList.add('on');pw.focus()});
 document.getElementById('cancel').addEventListener('click',()=>gate.classList.remove('on'));
 gate.addEventListener('click',e=>{if(e.target===gate)gate.classList.remove('on')});
