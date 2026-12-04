@@ -76,7 +76,7 @@ h1{margin:0;font-weight:600;font-size:clamp(48px,9vw,124px);line-height:1;letter
   <a class="brand" href="/">kobestar</a>
   <nav id="nav">
     <a href="#">Docs</a>
-    <a href="#">Resources</a>
+    <a href="/resources/">Resources</a>
     <a href="#">Tools</a>
     <a href="#">Tasks</a>
     <a href="#">Entities</a>
@@ -124,7 +124,7 @@ const hd=document.getElementById('hd'),menuBtn=document.getElementById('menuBtn'
 libBtn.addEventListener('click',e=>{e.stopPropagation();const o=lib.classList.toggle('open');libBtn.setAttribute('aria-expanded',o)});
 menuBtn.addEventListener('click',()=>{const o=hd.classList.toggle('open');menuBtn.setAttribute('aria-expanded',o);menuBtn.textContent=o?'Close':'Menu'});
 document.addEventListener('click',e=>{if(!lib.contains(e.target)){lib.classList.remove('open');libBtn.setAttribute('aria-expanded',false)}});
-document.querySelectorAll('nav>a').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+document.querySelectorAll('nav>a[href="#"]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
 
 const gate=document.getElementById('gate'),pw=document.getElementById('pw'),err=document.getElementById('err'),gt=document.getElementById('gt'),gs=document.getElementById('gs');
 megaIn.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||a.dataset.live)return;e.preventDefault();
