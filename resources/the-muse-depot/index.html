@@ -19,6 +19,9 @@ h1{margin:0;font-size:clamp(44px,7vw,80px);line-height:1;letter-spacing:-.045em;
 .bar input:focus{border-color:#71717a}
 .frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
 .frow .fl{font:11px "Geist Mono",monospace;color:var(--mute);letter-spacing:.08em;width:52px;flex:none}
+.fgroup{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fgroup .fl{font:11px "Geist Mono",monospace;color:var(--mute);letter-spacing:.08em}
+.vsep{width:1px;align-self:stretch;min-height:38px;background:#26262b;flex:none}
 .tab{height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mute);font:13px Geist,sans-serif;cursor:pointer}
 .tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{color:var(--mute);font:13px "Geist Mono",monospace;margin-left:auto}
@@ -63,11 +66,13 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(3px)}
 <p class="lede">Everything Sam sends Muse, graded and kept: repos, tools and ideas from the reels, each with its source and the bucket it serves. Click one to open it.</p>
 <div class="bar">
 <input id="q" type="search" placeholder="Search the depot" aria-label="Search the depot">
+<div class="vsep"></div>
+<div class="fgroup" id="fk"><span class="fl">TYPE OF RESOURCE</span><button class="tab" data-f="All" aria-pressed="true">All</button><button class="tab" data-f="Repo" aria-pressed="false">Repo</button><button class="tab" data-f="Tool" aria-pressed="false">Tool</button><button class="tab" data-f="Idea" aria-pressed="false">Idea</button></div>
+<div class="vsep"></div>
+<div class="fgroup" id="fg"><span class="fl">GRADE</span><button class="tab" data-f="All" aria-pressed="true">All</button><button class="tab" data-f="A" aria-pressed="false">A</button><button class="tab" data-f="B" aria-pressed="false">B</button><button class="tab" data-f="C" aria-pressed="false">C</button></div>
 <span class="count" id="count"></span>
 </div>
-<div class="frow" id="fk"><span class="fl">KIND</span><button class="tab" data-f="All" aria-pressed="true">All</button><button class="tab" data-f="Repo" aria-pressed="false">Repo</button><button class="tab" data-f="Tool" aria-pressed="false">Tool</button><button class="tab" data-f="Idea" aria-pressed="false">Idea</button></div>
 <div class="frow" id="ft"><span class="fl">TOPIC</span><button class="tab" data-f="All" aria-pressed="true">All</button><button class="tab" data-f="Videos" aria-pressed="false">Videos</button><button class="tab" data-f="Architecture" aria-pressed="false">Architecture</button><button class="tab" data-f="Marketing" aria-pressed="false">Marketing</button><button class="tab" data-f="Apps &amp; More" aria-pressed="false">Apps &amp; More</button><button class="tab" data-f="Agents At The Controls" aria-pressed="false">Agents At The Controls</button><button class="tab" data-f="Design" aria-pressed="false">Design</button><button class="tab" data-f="Audio &amp; Music" aria-pressed="false">Audio &amp; Music</button><button class="tab" data-f="Ui/Ux" aria-pressed="false">Ui/Ux</button><button class="tab" data-f="Animation" aria-pressed="false">Animation</button><button class="tab" data-f="Security" aria-pressed="false">Security</button></div>
-<div class="frow" id="fg"><span class="fl">GRADE</span><button class="tab" data-f="All" aria-pressed="true">All</button><button class="tab" data-f="A" aria-pressed="false">A</button><button class="tab" data-f="B" aria-pressed="false">B</button><button class="tab" data-f="C" aria-pressed="false">C</button></div>
 <div class="grid" id="grid"></div>
 <p class="empty" id="empty" hidden>Nothing matches that search.</p>
 <footer>Kept by Muse from Sam's sends. The master list also lives in Drive, in 3 [RESOURCES], as the Reels &amp; Repos Report.</footer>
@@ -104,7 +109,7 @@ function bodyHTML(l) {
     return "<h4>Transcript</h4>" + l.transcript.map((p) => "<p>" + esc(p) + "</p>").join("");
   }
   let h = "<p>" + esc(l.text) + "</p>";
-  h += '<p class="meta">Filed under: ' + esc(l.filed) + " &nbsp;·&nbsp; Kind: " + esc(l.kind) + " &nbsp;·&nbsp; Grade: " + esc(l.grade) + "</p>";
+  h += '<p class="meta">Filed under: ' + esc(l.filed) + " &nbsp;·&nbsp; Type: " + esc(l.kind) + " &nbsp;·&nbsp; Grade: " + esc(l.grade) + "</p>";
   return h;
 }
 function open(id) {
