@@ -27,19 +27,20 @@ h1{margin:0;font-size:clamp(44px,7vw,80px);line-height:1;letter-spacing:-.045em;
 .law h3{margin:0;font-size:18px;line-height:1.25;letter-spacing:-.01em;font-weight:600}
 .law p{margin:0;color:var(--mute);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .empty{color:var(--mute);margin-top:24px}
-dialog{width:min(760px,calc(100% - 24px));max-height:calc(100dvh - 48px);border:1px solid var(--line);border-radius:18px;background:#0c0c0e;color:var(--ink);padding:0}
+dialog{width:min(760px,calc(100% - 24px));height:min(760px,calc(100dvh - 48px));overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#0c0c0e;color:var(--ink);padding:0}
+dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(3px)}
-.dh{position:sticky;top:0;display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:22px 26px 14px;background:#0c0c0e;border-bottom:1px solid var(--line)}
+.dh{flex:none;display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:22px 26px 14px;background:#0c0c0e;border-bottom:1px solid var(--line)}
 .dh h2{margin:0;font-size:26px;letter-spacing:-.02em;line-height:1.15}
 .dh .g{font:12px "Geist Mono",monospace;color:var(--mute);margin-bottom:6px}
 .x{width:40px;height:40px;flex:none;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font-size:20px;cursor:pointer}
-.body{padding:8px 26px 28px;font-size:16px}
+.body{padding:8px 26px 28px;font-size:16px;overflow-y:auto;flex:1 1 auto}
 .body a{color:var(--ink);text-underline-offset:3px}
 .body blockquote{margin:16px 0;padding:4px 0 4px 16px;border-left:2px solid var(--ink);color:#e4e4e7}
 .body code{font:14px "Geist Mono",monospace;background:var(--hover);padding:1px 5px;border-radius:5px}
 .body .fig{display:block;max-width:100%;height:auto;margin:16px auto;background:#fafafa;border-radius:10px;padding:10px}
 .body h4{margin:22px 0 6px}
-.nav{display:flex;justify-content:space-between;gap:12px;padding:0 26px 24px}
+.nav{display:flex;justify-content:space-between;gap:12px;padding:0 26px 24px;flex:none}
 .nav button{flex:1;height:44px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mute);font:14px Geist,sans-serif;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 12px}
 .nav button:hover{color:var(--ink);border-color:#52525b}
 footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
