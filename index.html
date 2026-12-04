@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kobestar.com</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, private, enterprise front door. Black and white only.
+   IDEA: a terminal screen of the word KOBESTAR, drifting like a shader.
+   PICTURE: full-screen ASCII field, clear in the middle for the name.
+   COLOUR and TYPE: near-black, white, greys. Geist + Geist Mono.
+   LAYOUT: top bar with menu, one centred name, nothing to scroll. */
+:root{color-scheme:dark;--bg:#09090b;--ink:#fafafa;--mute:#a1a1aa;--line:#27272a;--panel:#0c0c0e;--hover:#18181b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+
+header{position:fixed;top:0;left:0;right:0;z-index:5;height:60px;display:flex;align-items:center;gap:28px;padding:0 max(3vw,16px);border-bottom:1px solid var(--line);background:rgba(9,9,11,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;letter-spacing:-.01em}
+.dot{width:22px;height:22px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+.dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--bg)}
+nav{display:flex;gap:2px;align-items:center}
+nav>a,nav>.lib>button{padding:7px 11px;border-radius:7px;color:var(--mute);font-size:14px;display:flex;align-items:center;gap:6px;min-height:36px}
+nav>a:hover,nav>.lib>button:hover,.lib.open>button{color:var(--ink);background:var(--hover)}
+.chev{width:10px;height:10px;transition:transform .2s}
+.lib.open .chev{transform:rotate(180deg)}
+.lock{width:12px;height:12px;opacity:.7}
+.menu-btn{display:none;margin-left:auto;padding:8px 12px;border:1px solid var(--line);border-radius:8px;min-height:40px}
+
+.mega{position:fixed;top:60px;left:0;right:0;z-index:4;background:var(--panel);border-bottom:1px solid var(--line);padding:28px max(3vw,16px) 30px;display:none}
+.lib.open .mega{display:block}
+.mega-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px}
+.mega h4{margin:0 0 10px;font:500 12px/1.2 "Geist Mono",monospace;color:var(--mute);text-transform:none}
+.mega a{display:flex;justify-content:space-between;gap:8px;padding:7px 8px;margin:0 -8px;border-radius:6px;font-size:14px}
+.mega a:hover{background:var(--hover)}
+.mega a span{color:var(--mute);font:12px "Geist Mono",monospace}
+.mega-foot{max-width:1240px;margin:22px auto 0;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;display:flex;gap:8px;align-items:center}
+
+main{position:fixed;inset:60px 0 0;display:grid;place-items:center;z-index:2;pointer-events:none;padding:0 16px}
+h1{margin:0;font-weight:600;font-size:clamp(48px,9vw,124px);line-height:1;letter-spacing:-.045em;text-align:center;text-shadow:0 0 40px var(--bg),0 0 80px var(--bg)}
+
+.gate{position:fixed;inset:0;z-index:10;display:none;place-items:center;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);padding:16px}
+.gate.on{display:grid}
+.card{width:min(380px,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px}
+.card h2{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.card p{margin:0 0 18px;color:var(--mute);font-size:14px}
+.card input{width:100%;height:44px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:16px Geist,sans-serif}
+.card input:focus{outline:2px solid var(--ink);outline-offset:1px}
+.row{display:flex;gap:8px;margin-top:12px}
+.row button{flex:1;height:44px;border-radius:9px;font-weight:500}
+.go{background:var(--ink);color:var(--bg)}
+.no{border:1px solid var(--line)}
+.err{color:#f87171;font-size:13px;min-height:18px;margin-top:8px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+@media(max-width:980px){
+  nav{display:none;position:fixed;top:60px;left:0;right:0;bottom:0;background:var(--panel);flex-direction:column;align-items:stretch;padding:12px 16px;overflow-y:auto}
+  header.open nav{display:flex}
+  .menu-btn{display:block}
+  nav>a,nav>.lib>button{font-size:17px;padding:12px;min-height:48px;width:100%}
+  .mega{position:static;padding:4px 0 12px;border:0;background:none}
+  .mega-in{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .mega-foot{display:none}
+}
+@media(max-width:420px){.mega-in{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<header id="hd">
+  <a class="brand" href="#"><span class="dot"></span>kobestar</a>
+  <nav id="nav">
+    <a href="#">Docs</a>
+    <a href="#">Resources</a>
+    <a href="#">Tools</a>
+    <a href="#">Tasks</a>
+    <a href="#">Entities</a>
+    <a href="#">Domains</a>
+    <a href="#">Intel</a>
+    <div class="lib" id="lib">
+      <button id="libBtn" aria-expanded="false" aria-controls="mega">Libraries
+        <svg class="lock" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>
+        <svg class="chev" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3.5l3 3 3-3"/></svg>
+      </button>
+      <div class="mega" id="mega"><div class="mega-in" id="megaIn"></div>
+        <div class="mega-foot"><svg class="lock" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>Private. Every library asks for the password.</div>
+      </div>
+    </div>
+  </nav>
+  <button class="menu-btn" id="menuBtn" aria-expanded="false">Menu</button>
+</header>
+
+<main><h1>kobestar.com</h1></main>
+
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gt">
+  <form class="card" id="gf">
+    <h2 id="gt">Libraries</h2>
+    <p id="gs">Enter the password to open this library.</p>
+    <input id="pw" type="password" autocomplete="current-password" aria-label="Password">
+    <div class="err" id="err"></div>
+    <div class="row"><button type="button" class="no" id="cancel">Cancel</button><button class="go">Open</button></div>
+  </form>
+</div>
+
+<script>
+{
+const groups=[
+  ["Components",[["Text effects",97],["Blocks",""],["UI components",""],["Dots","242"],["Navigation menus",""]]],
+  ["Motion",[["Typography animations",""],["Dossier animation",""],["Diagram explainer",""],["Animation libraries",""]]],
+  ["Surfaces",[["Gradients",""],["Textures",""],["Noisy video texture",""],["Filaments",""],["Geometry",""]]],
+  ["Brand",[["Logos",""],["Icons",""],["Famous brand design systems",""],["Sam's rules for design",""]]],
+  ["Structure",[["Wireframes",300],["Sitemaps",""],["Draw.io template",""]]]
+];
+const megaIn=document.getElementById('megaIn');
+megaIn.innerHTML=groups.map(([g,items])=>`<div><h4>${g}</h4>${items.map(([n,c])=>`<a href="#" data-lib="${n}">${n}<span>${c}</span></a>`).join('')}</div>`).join('');
+
+const lib=document.getElementById('lib'),libBtn=document.getElementById('libBtn');
+const hd=document.getElementById('hd'),menuBtn=document.getElementById('menuBtn');
+libBtn.addEventListener('click',e=>{e.stopPropagation();const o=lib.classList.toggle('open');libBtn.setAttribute('aria-expanded',o)});
+menuBtn.addEventListener('click',()=>{const o=hd.classList.toggle('open');menuBtn.setAttribute('aria-expanded',o);menuBtn.textContent=o?'Close':'Menu'});
+document.addEventListener('click',e=>{if(!lib.contains(e.target)){lib.classList.remove('open');libBtn.setAttribute('aria-expanded',false)}});
+document.querySelectorAll('nav>a').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+
+const gate=document.getElementById('gate'),pw=document.getElementById('pw'),err=document.getElementById('err'),gt=document.getElementById('gt'),gs=document.getElementById('gs');
+megaIn.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
+  gt.textContent=a.dataset.lib;err.textContent='';pw.value='';gs.textContent='Enter the password to open this library.';gate.classList.add('on');pw.focus()});
+document.getElementById('cancel').addEventListener('click',()=>gate.classList.remove('on'));
+gate.addEventListener('click',e=>{if(e.target===gate)gate.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){gate.classList.remove('on');lib.classList.remove('open')}});
+document.getElementById('gf').addEventListener('submit',e=>{e.preventDefault();err.textContent='This library opens once it is built.'});
+
+/* ASCII shader */
+const cv=document.getElementById('fx'),cx=cv.getContext('2d');
+const word='KOBESTAR ';const ramp=' .·:-=+*';
+let W,H,cols,rows,cell,dpr;
+function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+  cell=W<600?9:11;cols=Math.ceil(W/(cell*.62));rows=Math.ceil(H/cell);cx.font=`500 ${cell}px "Geist Mono",monospace`;cx.textBaseline='top'}
+function n(x,y,t){return Math.sin(x*.09+t*.7)*Math.cos(y*.13-t*.5)+Math.sin((x+y)*.05+t*.35)*.8+Math.cos(Math.hypot(x-cols*.7,y-rows*.3)*.12-t*.9)*.6}
+function frame(ts){const t=ts/1000;cx.fillStyle='#09090b';cx.fillRect(0,0,W,H);const cw=cell*.62;
+  for(let y=0;y<rows;y++){for(let x=0;x<cols;x++){
+    const dx=(x/cols-.5)*1.6,dy=(y/rows-.52)*2.2,r=Math.sqrt(dx*dx+dy*dy);
+    const fade=Math.min(1,Math.max(0,(r-.42)/.45));if(fade<=0)continue;
+    let v=(n(x,y,t)+2.4)/4.8*fade;if(v<.2)continue;
+    let ch;if(v>.55){ch=word[(x+y*3+Math.floor(t*2))%word.length]}else{ch=ramp[Math.min(ramp.length-1,Math.floor(v*ramp.length*1.4))]}
+    if(ch===' ')continue;const g=Math.floor(90+v*165);cx.fillStyle=`rgb(${g},${g},${g})`;cx.fillText(ch,x*cw,y*cell)}}}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=0;
+function loop(ts){if(ts-last>45){frame(ts);last=ts}requestAnimationFrame(loop)}
+size();const ro=new ResizeObserver(()=>{size();frame(performance.now())});ro.observe(document.body);
+document.fonts.ready.then(()=>{size();frame(performance.now());if(!still)requestAnimationFrame(loop)});
+}
+</script>
+</body>
+</html>
