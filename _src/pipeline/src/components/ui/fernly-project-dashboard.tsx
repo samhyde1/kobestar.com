@@ -438,17 +438,13 @@ const STYLE = `
 .fy-root.fy-dark .bg-card:nth-child(5n){--ix:85%;--cx:30%;--cy:20%;--sy:0%;--ga:120deg}
 .fy-root.fy-dark .fy-ghost{--ix:70%;--cx:90%;--cy:90%;--ga:150deg}
 .fy-root.fy-dark .fy-ghost:hover{background-color:var(--fy-soft)}
-/* Sam, Dec 5: Ended Projects wears the darkest black marble (Black_Marble_ 5, 91% near-black) under a light veil; Running Projects wears the chart's diagonal stripes, blurred so the title and number stay readable. */
+/* Sam, Dec 5: Ended Projects wears the darkest black marble (Black_Marble_ 5, 91% near-black) under a light veil; Running Projects is pure black (Sam's call, replacing the blurred stripes). */
 .fy-root .bg-card.fy-stat-ice:not(.fy-hero){
   background-image:linear-gradient(160deg,rgb(10 11 12/.6),rgb(10 11 12/.5) 50%,rgb(10 11 12/.65)),url(/assets/marble/black-marble-5.jpg);
   background-size:cover;background-position:center;
   box-shadow:var(--fy-shadow),inset 0 1px 0 rgb(182 198 205/.12)}
-.fy-root .bg-card.fy-stat-stripe:not(.fy-hero){position:relative;overflow:hidden;isolation:isolate;
-  background-image:linear-gradient(160deg,#2a2d31 0%,#1d1f22 100%)}
-.fy-root .fy-stat-stripe::before{content:"";position:absolute;inset:-14px;z-index:-1;pointer-events:none;
-  background:repeating-linear-gradient(-45deg,rgb(150 156 161/.55) 0 3px,transparent 3px 14px);filter:blur(2.5px)}
-.fy-root .fy-stat-stripe::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(75% 85% at 22% 50%,rgb(27 29 31/.6),transparent 75%)}
+.fy-root .bg-card.fy-stat-stripe:not(.fy-hero){background-color:#000;background-image:none;
+  box-shadow:var(--fy-shadow),inset 0 0 0 1px rgb(255 255 255/.06)}
 .fy-swirl{position:relative;isolation:isolate;overflow:hidden;color:#eef1f2;background:var(--fy-deep)}
 .fy-swirl::before{content:"";position:absolute;inset:-40%;z-index:-1;background:
   repeating-radial-gradient(circle at 78% 70%,transparent 0 14px,var(--fy-swirl) 15px 16px),
