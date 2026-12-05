@@ -155,7 +155,7 @@ export interface FernlyDashboardProps {
   workspaceName?: string;
   /** Signed-in user, shown in the top bar and as the owner of "My tasks". */
   userName?: string;
-  /** Starting theme. Settings and the top-bar toggle own it after that. */
+  /** Starting theme (dark). Only Settings → Appearance → Theme changes it after that. */
   theme?: Theme;
   className?: string;
 }
@@ -359,32 +359,32 @@ const wave = (i: number, seed: number) => {
 };
 
 /* ------------------------------------------------------------------ styles */
-/* Palette pulled from the glass blob: deep sea #062b30, teal #0f7a78, aqua #4fd1c5,
+/* Palette pulled from the glass blob (Drive 28.png): deep sea #082a38, glass cyan #1d8aa3, ice aqua #5ccbdd,
    ice #eef7f6 and the warm glint #ec8a3a at the top right. */
 
 const STYLE = `
 .fy-root{
-  --fy-950:color-mix(in srgb,var(--fy-a) 42%,#021417);--fy-800:color-mix(in srgb,var(--fy-a) 74%,#031a1d);
-  --fy-700:var(--fy-a);--fy-600:color-mix(in oklab,var(--fy-a) 82%,#5fe0d2);
-  --fy-400:color-mix(in oklab,var(--fy-a) 45%,#7fe6da);--fy-100:color-mix(in oklab,var(--fy-a) 12%,#f4fbfa);
+  --fy-950:color-mix(in srgb,var(--fy-a) 42%,#02121a);--fy-800:color-mix(in srgb,var(--fy-a) 74%,#031822);
+  --fy-700:var(--fy-a);--fy-600:color-mix(in oklab,var(--fy-a) 82%,#66d3e6);
+  --fy-400:color-mix(in oklab,var(--fy-a) 45%,#88e0e2);--fy-100:color-mix(in oklab,var(--fy-a) 12%,#f4fbfa);
   --fy-glint:#ec8a3a;--fy-glint-soft:#f6b26b;--fy-ice:#eef7f6;
   --background:#e3eceb;--muted:#f1f6f5;--card:#fcfefe;--card-foreground:#0a2226;--foreground:#0a2226;
   --muted-foreground:#5a6d6e;--border:#dae6e4;--ring:var(--fy-600);
   --fy-faint:#647879;--fy-hatch:#89a3a2;--fy-text:var(--fy-800);--fy-mark:var(--fy-700);--fy-strong:var(--fy-950);
-  --fy-line:var(--fy-950);--fy-soft:var(--fy-100);--fy-mark-bg:#c6efe9;
+  --fy-line:var(--fy-950);--fy-soft:var(--fy-100);--fy-mark-bg:#c8ecf3;
   --fy-amber:#b0600f;--fy-amber-bg:#fdf0e2;--fy-rose:#c23b3b;--fy-rose-bg:#fdeceb;
-  --fy-shadow:0 1px 2px rgb(6 43 48/.05),0 8px 24px -12px rgb(6 43 48/.14);
-  --fy-pop:0 0 0 1px var(--border),0 24px 60px -20px rgb(6 43 48/.38);
+  --fy-shadow:0 1px 2px rgb(8 42 56/.05),0 8px 24px -12px rgb(8 42 56/.14);
+  --fy-pop:0 0 0 1px var(--border),0 24px 60px -20px rgb(8 42 56/.38);
   --fy-deep:color-mix(in srgb,var(--fy-950) 60%,#010a0c);--fy-swirl:color-mix(in srgb,var(--fy-400) 22%,transparent);
   font-family:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   font-size:15px;line-height:1.45;color:var(--foreground);background:var(--background);
   font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;color-scheme:light;
 }
 .fy-root.fy-dark{
-  --background:#030d0e;--muted:#071a1b;--card:#0c2427;--card-foreground:#e2f1ef;--foreground:#e2f1ef;
-  --muted-foreground:#93abaa;--border:#16363a;--fy-faint:#86a09f;--fy-hatch:#577574;
+  --background:#04090d;--muted:#08161d;--card:#0d1f28;--card-foreground:#e3f0f4;--foreground:#e3f0f4;
+  --muted-foreground:#94aab3;--border:#183440;--fy-faint:#8aa1ab;--fy-hatch:#57717d;
   --fy-text:var(--fy-400);--fy-mark:var(--fy-400);--fy-strong:color-mix(in oklab,var(--fy-400) 40%,#eef8f6);
-  --fy-line:color-mix(in oklab,var(--fy-400) 60%,transparent);--fy-soft:color-mix(in oklab,var(--fy-a) 26%,#0c2427);
+  --fy-line:color-mix(in oklab,var(--fy-400) 60%,transparent);--fy-soft:color-mix(in oklab,var(--fy-a) 26%,#0d1f28);
   --fy-mark-bg:color-mix(in oklab,var(--fy-a) 45%,transparent);
   --fy-amber:#f3ae63;--fy-amber-bg:rgb(243 174 99/.12);--fy-rose:#f39191;--fy-rose-bg:rgb(243 145 145/.12);
   --fy-shadow:0 1px 2px rgb(0 0 0/.3),0 14px 30px -16px rgb(0 0 0/.7);
@@ -400,10 +400,11 @@ const STYLE = `
 .fy-ghost{color:var(--foreground);background:var(--card);box-shadow:inset 0 0 0 1.5px var(--fy-line)}
 .fy-ghost:hover{background:var(--fy-soft)}
 .fy-chip{box-shadow:inset 0 0 0 1.5px var(--fy-line)}.fy-chip:hover{background:var(--fy-soft)}
-/* hero: glass blob, teal body sinking into deep sea, ice highlight on the left, orange glint at the top right */
+/* hero: glass blob, cyan body sinking into deep sea, ice highlight on the left, orange glint top right, magenta shimmer bottom left */
 .fy-hero{position:relative;overflow:hidden;color:#f1fbfa;background:
   radial-gradient(38% 46% at 96% 0%,color-mix(in srgb,var(--fy-glint) 70%,transparent),transparent 72%),
   radial-gradient(60% 70% at 0% 0%,rgb(238 247 246/.28),transparent 65%),
+  radial-gradient(34% 40% at 14% 100%,rgb(214 90 200/.22),transparent 70%),
   linear-gradient(140deg,var(--fy-600) 0%,var(--fy-700) 30%,var(--fy-800) 62%,var(--fy-950) 100%);
   box-shadow:0 14px 30px -16px color-mix(in srgb,var(--fy-950) 70%,transparent),inset 0 1px 0 rgb(255 255 255/.25)}
 .fy-hero::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(90% 80% at 100% 100%,color-mix(in srgb,var(--fy-400) 32%,transparent),transparent 60%)}
@@ -444,11 +445,11 @@ const STYLE = `
 @media (min-width:768px){.fy-help{gap:16px}}
 @media (min-width:1280px){.fy-help{grid-template-columns:minmax(0,2fr) minmax(300px,1fr);align-items:start}}
 .fy-pico{position:relative;flex:none;width:28px;height:28px;border-radius:8px}
-.fy-pico-api{border-radius:4px;background:repeating-linear-gradient(-60deg,transparent 0 4px,#0f7a78 4px 7px,transparent 7px 9px)}
-.fy-pico-flow{border-radius:50%;background:conic-gradient(#17958f 0 33%,#062b30 0 66%,#7fe6da 0)}
-.fy-pico-dash{background:linear-gradient(#ec8a3a,#ec8a3a) 50% 0/6px 11px no-repeat,linear-gradient(#4fd1c5,#4fd1c5) 50% 100%/6px 11px no-repeat,linear-gradient(#0a5560,#0a5560) 0 50%/11px 6px no-repeat,linear-gradient(#9fe3da,#9fe3da) 100% 50%/11px 6px no-repeat}
+.fy-pico-api{border-radius:4px;background:repeating-linear-gradient(-60deg,transparent 0 4px,#1d8aa3 4px 7px,transparent 7px 9px)}
+.fy-pico-flow{border-radius:50%;background:conic-gradient(#2299b0 0 33%,#082a38 0 66%,#88e0e2 0)}
+.fy-pico-dash{background:linear-gradient(#ec8a3a,#ec8a3a) 50% 0/6px 11px no-repeat,linear-gradient(#5ccbdd,#5ccbdd) 50% 100%/6px 11px no-repeat,linear-gradient(#0e4f66,#0e4f66) 0 50%/11px 6px no-repeat,linear-gradient(#a3dfea,#a3dfea) 100% 50%/11px 6px no-repeat}
 .fy-pico-speed{border-radius:50%;background:conic-gradient(from 200deg,#f6b26b 0 50%,#ec8a3a 0 75%,transparent 0)}
-.fy-pico-qa{background:radial-gradient(circle at 50% 30%,#ec8a3a 0 6px,transparent 6.5px),radial-gradient(circle at 28% 70%,#0f7a78 0 6px,transparent 6.5px),radial-gradient(circle at 72% 70%,#062b30 0 6px,transparent 6.5px)}
+.fy-pico-qa{background:radial-gradient(circle at 50% 30%,#ec8a3a 0 6px,transparent 6.5px),radial-gradient(circle at 28% 70%,#1d8aa3 0 6px,transparent 6.5px),radial-gradient(circle at 72% 70%,#082a38 0 6px,transparent 6.5px)}
 .fy-pico-new{border-radius:50%;background:radial-gradient(circle,var(--fy-400) 0 5px,transparent 5.5px),var(--fy-soft)}
 .fy-tag-design{color:#a6457a;background:#fbe9f2}.fy-tag-backend{color:#2f55c9;background:#e8eefd}
 .fy-tag-frontend{color:var(--fy-text);background:var(--fy-soft)}.fy-tag-qa{color:#7a4bc9;background:#f0e9fc}
@@ -499,7 +500,7 @@ function Logo({ className = "" }: { className?: string }) {
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
       <defs>
         <linearGradient id={`${id}-a`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#bff1ea" />
+          <stop offset="0" stopColor="#c4eef5" />
           <stop offset=".45" stopColor="var(--fy-600)" />
           <stop offset="1" stopColor="var(--fy-950)" />
         </linearGradient>
@@ -746,7 +747,7 @@ function StatCard({ title, value, note, trend, hero, area, onOpen }: { title: st
       <p className="mb-2 mt-auto pt-3 text-[40px] font-semibold leading-none tracking-[-0.04em] sm:text-[48px]">
         <CountUp value={value} />
       </p>
-      <p className={`flex items-center gap-2 text-[11.5px] sm:text-[13px] ${hero ? "text-[#bfeee7]" : trend === undefined ? "text-[var(--fy-text)]" : "text-muted-foreground"}`}>
+      <p className={`flex items-center gap-2 text-[11.5px] sm:text-[13px] ${hero ? "text-[#c2ebf3]" : trend === undefined ? "text-[var(--fy-text)]" : "text-muted-foreground"}`}>
         {trend !== undefined ? (
           <span className="inline-flex items-center gap-px rounded-[5px] px-1 text-[10.5px] leading-4 shadow-[inset_0_0_0_1px_currentColor]">
             {trend}
@@ -830,7 +831,7 @@ function BarsCard() {
                     : bar.kind === "mid"
                       ? "bg-[linear-gradient(180deg,var(--fy-600),var(--fy-800))]"
                       : bar.kind === "light"
-                        ? "bg-[linear-gradient(180deg,#bff1ea,var(--fy-400))]"
+                        ? "bg-[linear-gradient(180deg,#c4eef5,var(--fy-400))]"
                         : "bg-[linear-gradient(180deg,var(--fy-800),var(--fy-strong))]"
                 }`}
               />
@@ -1848,7 +1849,7 @@ function KpiCard({ area, title, value, suffix, decimals, note, vals, hero }: { a
       <p className="mt-3 text-[34px] font-semibold leading-none tracking-[-0.04em] sm:text-[40px]">
         <CountUp value={value} suffix={suffix} decimals={decimals} />
       </p>
-      <p className={`mt-2 text-[12px] sm:text-[13px] ${hero ? "text-[#bfeee7]" : "text-muted-foreground"}`}>{note}</p>
+      <p className={`mt-2 text-[12px] sm:text-[13px] ${hero ? "text-[#c2ebf3]" : "text-muted-foreground"}`}>{note}</p>
       <Spark vals={vals} light={hero} />
     </Card>
   );
@@ -2197,7 +2198,7 @@ function TeamView({ q, roster, tasks, onDialog, onGo }: { q: string; roster: Mat
                 <Avatar name={sel.name} tint={sel.tint} size={64} ring="rgb(255 255 255/.5)" />
                 <div className="min-w-0">
                   <p className="text-[22px] font-semibold tracking-[-0.03em]">{sel.name}</p>
-                  <p className="text-[14px] text-[#bfeee7]">
+                  <p className="text-[14px] text-[#c2ebf3]">
                     {sel.role} · {sel.dept}
                   </p>
                 </div>
@@ -2268,8 +2269,8 @@ const FAQ: { t: Topic; q: string; a: string }[] = [
   { t: "pages", q: "What does each page show?", a: "Dashboard is the overview. Tasks is the kanban board. Calendar shows reviews and deadlines. Analytics shows throughput and time. Team shows who is carrying what. Settings changes your profile and the look." },
   { t: "pages", q: "How does the timer work?", a: "On the Dashboard, press play to start the Time Tracker and pause to hold it. The square button logs the time and resets it to zero." },
   { t: "pages", q: "Can I export the tasks?", a: "Yes. On Analytics, Export CSV downloads every task with its team, priority, status, due date and people." },
-  { t: "look", q: "How do I switch to dark mode?", a: "Use the moon button in the top bar, or Settings → Appearance → Theme." },
-  { t: "look", q: "Can I change the colour?", a: "Settings → Appearance → Accent. All four accents come from the glass blob: teal, deep sea, aqua and the orange glint." },
+  { t: "look", q: "How do I switch to light mode?", a: "Pipeline is dark by default. To switch to light, go to Settings → Appearance → Theme." },
+  { t: "look", q: "Can I change the colour?", a: "Settings → Appearance → Accent. All four accents come from the glass blob: glass cyan, deep sea, ice aqua and the orange glint." },
   { t: "look", q: "Where is the kobestar menu?", a: "It stays across the top of the page on every Pipeline screen, so you can jump to ICM, Resources, Design/Formatting, Workflows or Activity at any time." },
 ];
 
@@ -2372,7 +2373,7 @@ function HelpView({ q }: { q: string }) {
               <LifeBuoy className="h-4 w-4" strokeWidth={2} />
             </span>
             <p className="mt-3 text-[20px] leading-[1.15] tracking-[-0.02em]">Need a person?</p>
-            <p className="mt-1.5 text-[13.5px] text-[#bfdcd8]">Post it in the kobestar Activity feed and it gets picked up with a receipt.</p>
+            <p className="mt-1.5 text-[13.5px] text-[#c0d9e0]">Post it in the kobestar Activity feed and it gets picked up with a receipt.</p>
             <a href="/activity/" className="mt-5 block rounded-full bg-[var(--fy-800)] p-2.5 text-center text-[14px] font-semibold transition-colors hover:bg-[var(--fy-700)] focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_#eef8f6]">
               Open Activity
             </a>
@@ -2509,9 +2510,9 @@ const SET_TABS: { id: SetTab; label: string; icon: LucideIcon }[] = [
 
 /** Four accents, all sampled from the glass blob. */
 const ACCENTS: { id: string; label: string; hex: string }[] = [
-  { id: "#0f7a78", label: "Glass teal", hex: "#0f7a78" },
-  { id: "#0a5560", label: "Deep sea", hex: "#0a5560" },
-  { id: "#13968f", label: "Aqua", hex: "#13968f" },
+  { id: "#1d8aa3", label: "Glass cyan", hex: "#1d8aa3" },
+  { id: "#0e4f66", label: "Deep sea", hex: "#0e4f66" },
+  { id: "#2aa7b8", label: "Ice aqua", hex: "#2aa7b8" },
   { id: "#c2611f", label: "Glint", hex: "#c2611f" },
 ];
 
@@ -2946,11 +2947,11 @@ function Sidebar({ view, onGo, workspaceName, openCount, sprintPct }: { view: Vi
         ))}
       </div>
       <div className="fy-swirl mx-[18px] mt-auto rounded-[20px] px-4 pb-4 pt-[18px]">
-        <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-[#eef8f6] text-[#03191b]">
+        <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-[#eef8f6] text-[#03141c]">
           <Flag className="h-[14px] w-[14px]" strokeWidth={2} />
         </span>
         <p className="mt-3 max-w-[9em] text-[19px] leading-[1.15] tracking-[-0.02em]">Sprint 1 wraps Friday</p>
-        <p className="mt-1.5 text-xs text-[#bfdcd8]">
+        <p className="mt-1.5 text-xs text-[#c0d9e0]">
           {openCount} open tasks · {sprintPct}% shipped
         </p>
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[rgb(238_248_246/0.18)]">
@@ -3187,7 +3188,7 @@ function Tray({ notes, people, onRead, onOpen, onClose, bellRef }: { notes: Noti
 
 const mailFor = (name: string) => `${(name.split(" ")[0] ?? "sam").toLowerCase().replace(/[^a-z0-9]+/g, "") || "sam"}@kobestar.com`;
 
-export default function FernlyDashboard({ accent: accentProp = "#0f7a78", workspaceName = "Pipeline", userName = "Sam Hyde", theme: themeProp = "light", className = "" }: FernlyDashboardProps) {
+export default function FernlyDashboard({ accent: accentProp = "#1d8aa3", workspaceName = "Pipeline", userName = "Sam Hyde", theme: themeProp = "dark", className = "" }: FernlyDashboardProps) {
   const [theme, setTheme] = useState<Theme>(themeProp);
   const [accent, setAccent] = useState(accentProp);
   const [weekStart, setWeekStart] = useState<0 | 1>(1);
@@ -3396,19 +3397,6 @@ export default function FernlyDashboard({ accent: accentProp = "#0f7a78", worksp
                 />
               </form>
               <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
-                <motion.button
-                  type="button"
-                  whileHover={{ y: -2 }}
-                  onClick={() => setTheme(dark ? "light" : "dark")}
-                  aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-                  className="fy-focus relative grid h-11 w-11 place-items-center overflow-hidden rounded-full bg-card sm:h-12 sm:w-12"
-                >
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.span key={theme} initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -8, opacity: 0 }} transition={{ duration: 0.3, ease: E_OUT }}>
-                      {dark ? <Sun className="h-5 w-5" strokeWidth={1.8} /> : <Moon className="h-5 w-5" strokeWidth={1.8} />}
-                    </motion.span>
-                  </AnimatePresence>
-                </motion.button>
                 <div className="sm:relative">
                   <motion.button
                     ref={bellRef}

@@ -5,6 +5,6 @@ import PipelineDashboard from "@/components/ui/fernly-project-dashboard";
 
 createRoot(document.getElementById("pipeline-root")!).render(
   <StrictMode>
-    <PipelineDashboard workspaceName="Pipeline" userName="Sam Hyde" accent="#0f7a78" />
+    <PipelineDashboard workspaceName="Pipeline" userName="Sam Hyde" accent="#1d8aa3" theme="dark" />
   </StrictMode>,
 );
