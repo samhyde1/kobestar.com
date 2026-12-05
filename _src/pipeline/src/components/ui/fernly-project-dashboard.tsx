@@ -420,6 +420,24 @@ const STYLE = `
   linear-gradient(160deg,transparent 56%,rgb(232 176 168/.16) 64%,rgb(239 242 243/.12) 66.5%,transparent 73%),
   radial-gradient(120% 90% at 50% 125%,rgb(15 16 17/.45),transparent 60%)}
 .fy-hero>*{position:relative;z-index:1}
+/* Sam, Dec 5: the Total Projects composition on almost every card and button, each a slightly different
+   variation, so no surface is flat gray. Same layers as .fy-hero, a little quieter; the CSS variables
+   move the ice highlight, coral glow, slate corner and light streak around from card to card. */
+.fy-root.fy-dark .bg-card:not(.fy-hero),.fy-root.fy-dark .fy-ghost{
+  --ix:30%;--cx:80%;--cy:86%;--sx:100%;--sy:100%;--ga:160deg;
+  background-image:
+    linear-gradient(var(--ga),transparent 56%,rgb(232 176 168/.09) 64%,rgb(239 242 243/.07) 66.5%,transparent 73%),
+    radial-gradient(55% 45% at var(--ix) 0%,rgb(182 198 205/.15),transparent 70%),
+    radial-gradient(28% 34% at var(--cx) var(--cy),rgb(193 135 134/.24),transparent 70%),
+    radial-gradient(60% 60% at var(--sx) var(--sy),rgb(52 64 74/.5),transparent 70%),
+    linear-gradient(var(--ga),#2c3034 0%,#232629 45%,#1b1d1f 100%);
+  box-shadow:var(--fy-shadow),inset 0 1px 0 rgb(182 198 205/.12)}
+.fy-root.fy-dark .bg-card:nth-child(2n){--ix:72%;--cx:18%;--cy:88%;--sx:0%;--ga:200deg}
+.fy-root.fy-dark .bg-card:nth-child(3n){--ix:50%;--cx:86%;--cy:18%;--sy:0%;--ga:135deg}
+.fy-root.fy-dark .bg-card:nth-child(4n){--ix:15%;--cx:60%;--cy:95%;--sx:0%;--ga:175deg}
+.fy-root.fy-dark .bg-card:nth-child(5n){--ix:85%;--cx:30%;--cy:20%;--sy:0%;--ga:120deg}
+.fy-root.fy-dark .fy-ghost{--ix:70%;--cx:90%;--cy:90%;--ga:150deg}
+.fy-root.fy-dark .fy-ghost:hover{background-color:var(--fy-soft)}
 .fy-swirl{position:relative;isolation:isolate;overflow:hidden;color:#eef1f2;background:var(--fy-deep)}
 .fy-swirl::before{content:"";position:absolute;inset:-40%;z-index:-1;background:
   repeating-radial-gradient(circle at 78% 70%,transparent 0 14px,var(--fy-swirl) 15px 16px),
