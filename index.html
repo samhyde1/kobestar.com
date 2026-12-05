@@ -93,11 +93,10 @@ h1{margin:0;font-weight:600;font-size:clamp(48px,9vw,124px);line-height:1;letter
 .mega .icell{display:flex;flex-direction:column;gap:2px;justify-content:flex-start;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;margin:0}
 .mega .icell span{color:var(--mute);font-size:12.5px}
 .mega .icell:hover{border-color:#52525b;background:transparent}
-.mdfiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;width:100%;max-width:1240px;margin:48px auto 0;padding:0 max(3vw,16px)}
-.mdcard{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:24px;text-align:left}
-.mdcard h2{margin:0;font-size:24px;letter-spacing:-.02em;color:var(--ink)}
-.mdcard p{margin:0;color:var(--mute);font-size:14.5px}
-.mdcard span{font:12px "Geist Mono",monospace;color:var(--mute)}
+.mdfiles{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:1240px;margin:16px auto 0;padding:0 max(3vw,16px)}
+.mdfile{display:inline-flex;align-items:center;gap:6px;color:#4493f8;font-size:13.5px;cursor:pointer;text-decoration:none}
+.mdfile:hover{text-decoration:underline}
+.mdfile svg{width:14px;height:14px;flex:none}
 </style>
 </head>
 <body>
@@ -165,7 +164,7 @@ h1{margin:0;font-weight:600;font-size:clamp(48px,9vw,124px);line-height:1;letter
   <button class="menu-btn" id="menuBtn" aria-expanded="false">Menu</button>
 </header>
 
-<main><h1>kobestar.com</h1><section class="mdfiles"><a class="mdcard" href="/icm/"><span>Layer 0 · the map</span><h2>AGENTS.md</h2><p>Where am I? The identity and structure map every agent reads first.</p></a><a class="mdcard" href="/icm/"><span>Layer 1 · the directions</span><h2>CONTEXT.md</h2><p>Where do I go? The routing file that sends each agent to the right stage.</p></a></section></main>
+<main><h1>kobestar.com</h1><div class="mdfiles"><a class="mdfile" href="/icm/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>AGENTS.md</a><a class="mdfile" href="/icm/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>CONTEXT.md</a></div></main>
 
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gt">
   <form class="card" id="gf">
