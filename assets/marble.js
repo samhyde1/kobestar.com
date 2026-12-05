@@ -1,8 +1,7 @@
-/* kobestar.com default background: a random black marble picture on every page
-   except the homepage and Pipeline. A dark veil sits over it so white text stays clear. */
+/* kobestar.com default background: Black_Marble_ (9) on every page except the
+   homepage and Pipeline. A dark veil sits over it so white text stays clear. */
 (function(){
-  var n = 1 + Math.floor(Math.random() * 10);
-  var url = '/assets/marble/marble-' + (n < 10 ? '0' + n : n) + '.jpg';
+  var url = '/assets/marble/black-marble-9.jpg';
   var css =
     'html{background:#09090b}' +
     'body{background:transparent!important}' +
