@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sandbox (ICM practice) · Resources · kobestar</title>
+<title>Sandbox (ICM practice) · ICM · kobestar</title>
+<meta name="description" content="A fake Mac with a fake Finder where you practice ICM workflows: hover any file to learn what it is and what to do about it.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#09090b;--ink:#fafafa;--mute:#a1a1aa;--line:#27272a;--card:#0e0e11}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -90,8 +91,833 @@ h1{margin:0;font-size:clamp(44px,7vw,80px);line-height:1;letter-spacing:-.045em;
 document.querySelectorAll('[data-kbdd]').forEach(function(w){var b=w.querySelector('.kbbtn');b.addEventListener('click',function(e){e.stopPropagation();var was=w.classList.contains('open');document.querySelectorAll('[data-kbdd]').forEach(function(x){x.classList.remove('open');x.querySelector('.kbbtn').setAttribute('aria-expanded','false')});if(!was){w.classList.add('open');b.setAttribute('aria-expanded','true')}})});
 document.addEventListener('click',function(e){document.querySelectorAll('[data-kbdd]').forEach(function(x){if(!x.contains(e.target)){x.classList.remove('open');x.querySelector('.kbbtn').setAttribute('aria-expanded','false')}})});
 </script>
+<style>
+#desk{position:relative;height:calc(100vh - 60px);min-height:740px;overflow:hidden;color:#e5e5e7;
+ font:13px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;
+ background:radial-gradient(1100px 650px at 80% 12%,rgba(56,189,248,.26),transparent 60%),
+ radial-gradient(900px 620px at 8% 92%,rgba(168,85,247,.28),transparent 60%),
+ radial-gradient(700px 480px at 50% 55%,rgba(13,148,136,.16),transparent 70%),
+ linear-gradient(160deg,#0b1430,#0a0f22 45%,#130a26)}
+#desk *{box-sizing:border-box}
+#desk button{font:inherit;color:inherit}
+.mb{height:26px;display:flex;align-items:center;gap:18px;padding:0 14px;background:rgba(18,18,26,.6);backdrop-filter:blur(20px);font-size:13px;white-space:nowrap;overflow:hidden}
+.mb b{font-weight:700}.mb span{opacity:.92}.mb .r{margin-left:auto;display:flex;gap:14px;opacity:.92}
+.stage{position:absolute;inset:26px 0 0 0;display:grid;grid-template-columns:340px minmax(0,1fr) 104px;gap:18px;padding:18px}
+.glass{background:rgba(26,26,32,.8);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);border:1px solid rgba(255,255,255,.11);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+/* tracker */
+#tk{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tk-hd{padding:14px 14px 10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.tk-k{font:600 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#8e8e93;margin-bottom:8px}
+#simsel{width:100%;background:#2a2a30;border:1px solid #3a3a42;border-radius:8px;padding:8px;color:#fff;font:600 14px -apple-system,system-ui}
+.tk-card{padding:10px 14px;display:grid;grid-template-columns:78px 1fr;gap:4px 8px;font-size:12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.tk-card dt{color:#8e8e93}.tk-card dd{margin:0}
+.tk-ph{display:flex;gap:6px;padding:10px 14px 4px;flex-wrap:wrap}
+.tk-ph button{border:1px solid #3a3a42;background:#232329;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+.tk-ph button.on{background:#0a64d6;border-color:#0a64d6;color:#fff}
+.tk-ph button.ok::before{content:"✓ ";color:#4ade80}
+.tk-ph button:disabled{opacity:.4;cursor:default}
+.tk-intro{margin:6px 14px 0;font-size:12.5px;color:#c7c7cc}
+#steps{flex:1;overflow:auto;padding:8px 8px 12px;margin:0;list-style:none}
+#steps li{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:6px;border-radius:8px;color:#8e8e93;font-size:12.5px}
+#steps li .n{font:11px ui-monospace,Menlo,monospace;padding-top:2px}
+#steps li.done{color:#6b6b70}#steps li.done .n{color:#4ade80}
+#steps li.cur{background:rgba(10,100,214,.22);color:#fff;outline:1px solid rgba(96,165,250,.5)}
+#steps .say{margin-top:5px;font-size:13px;line-height:1.45;color:#e5e5ea}
+#steps .crumb{margin-top:7px;font:11.5px/1.4 ui-monospace,Menlo,monospace;background:#111114;border:1px solid #333;border-radius:6px;padding:6px 7px;color:#9ad1ff}
+#steps .crumb i{display:block;font-style:normal;color:#8e8e93;margin-bottom:2px;font-family:-apple-system,system-ui;font-size:11px}
+#steps .btns{display:flex;gap:6px;margin-top:8px}
+.pill{border:0;border-radius:7px;padding:6px 11px;font-weight:600;cursor:pointer;background:#3a3a42}
+.pill.go{background:#0a84ff;color:#fff}
+.tk-ft{padding:10px 14px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;font-size:11.5px;color:#8e8e93}
+.bar{flex:1;height:5px;background:#333;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#4ade80;transition:width .4s}
+.tk-ft button{background:none;border:0;color:#8e8e93;cursor:pointer;text-decoration:underline}
+/* center */
+.ctr{position:relative;display:flex;flex-direction:column;gap:14px;min-height:0}
+.fw{flex:1;min-height:0;display:grid;grid-template-columns:186px minmax(0,1fr);background:#1e1e20;border-radius:12px;border:1px solid rgba(255,255,255,.13);box-shadow:0 26px 80px rgba(0,0,0,.6);overflow:hidden}
+.side{background:rgba(40,40,46,.92);padding:12px 8px;overflow:auto;border-right:1px solid #111}
+.lights{display:flex;gap:8px;padding:2px 6px 16px}.lights i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.lights i+i{background:#febc2e}.lights i+i+i{background:#28c840}
+.side h5{margin:10px 8px 4px;font-size:11px;font-weight:600;color:#8e8e93}
+.side a{display:flex;align-items:center;gap:7px;padding:4px 8px;border-radius:6px;cursor:default;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side a svg{flex:none;width:16px;height:16px;color:#5aa9f5}
+.side a.on{background:rgba(255,255,255,.1)}
+.side a.target,.pb a.target{box-shadow:inset 0 0 0 2px #facc15;animation:pulse 1.4s infinite}
+.side .tag{width:10px;height:10px;border-radius:50%;background:#ff453a;margin:0 3px}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.tb{height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid #111;background:#2a2a2e}
+.tb button{width:28px;height:26px;border:0;background:none;border-radius:6px;font-size:17px;color:#c7c7cc;cursor:pointer}
+.tb button:disabled{opacity:.3}
+.tb b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb .why{margin-left:auto;font-size:11.5px;color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list{flex:1;overflow:auto;min-height:0}
+.lh,.row{display:grid;grid-template-columns:minmax(170px,1fr) minmax(0,1.7fr) 96px;gap:12px;align-items:center;padding:0 12px}
+.lh{height:26px;font-size:11px;color:#8e8e93;border-bottom:1px solid #2c2c2e;position:sticky;top:0;background:#1e1e20;z-index:2}
+.row{min-height:30px;margin:1px 6px;border-radius:6px;cursor:default;user-select:none;-webkit-user-select:none}
+.row:nth-child(odd){background:rgba(255,255,255,.035)}
+.row:hover{background:rgba(255,255,255,.07)}
+.row.sel{background:#0a64d6!important}.row.sel .lbl,.row.sel .kd{color:#d6e6ff}
+.nm{display:flex;align-items:center;gap:8px;min-width:0}.nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm svg{flex:none;width:20px;height:20px}
+.lbl{color:#9a9aa0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kd{color:#8e8e93;font-size:12px}
+.row.dim{opacity:.42}
+.row.fail .nm span{color:#ff8a80}
+.row.target{box-shadow:inset 0 0 0 2px #facc15;animation:pulse 1.4s infinite}
+.row.new{animation:flash 1.8s}
+.empty{padding:40px;text-align:center;color:#6b6b70}
+.pb{height:26px;flex:none;display:flex;align-items:center;gap:4px;padding:0 10px;border-top:1px solid #2c2c2e;font-size:12px;color:#c7c7cc;overflow-x:auto;white-space:nowrap;background:#232326}
+.pb a{display:flex;align-items:center;gap:4px;padding:1px 4px;border-radius:4px;cursor:pointer}
+.pb a:hover{background:rgba(255,255,255,.08)}
+.pb svg{width:14px;height:14px}.pb em{font-style:normal;color:#6b6b70}
+.st{height:22px;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;color:#8e8e93;background:#232326}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 2px rgba(250,204,21,.25)}}
+@keyframes flash{0%{background:rgba(74,222,128,.45)}100%{background:transparent}}
+/* activity */
+#act{height:150px;flex:none;display:flex;flex-direction:column;overflow:hidden}
+#act .hd{display:flex;align-items:center;gap:8px;padding:7px 12px;font-size:11.5px;color:#8e8e93;border-bottom:1px solid rgba(255,255,255,.07)}
+#log{flex:1;overflow:auto;padding:6px 12px;font:12.5px/1.5 "Courier New",Courier,monospace}
+#log div{white-space:pre-wrap}
+#log .sam{font-family:Gaegu,"Comic Sans MS",cursive;font-size:16px;color:#fde68a}
+/* icons */
+.icons{display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:4px}
+.ico{width:96px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border-radius:8px;cursor:default;text-align:center;font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,.8);user-select:none}
+.ico svg{width:58px;height:58px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.ico.sel{background:rgba(255,255,255,.16)}
+.ico.target{outline:2px solid #facc15}
+/* peek */
+#peek{position:fixed;z-index:90;pointer-events:none;width:min(640px,94vw);display:none;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:rgba(30,30,34,.97);border:1px solid rgba(255,255,255,.16);border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.6);overflow:hidden;font:13px/1.45 -apple-system,system-ui,sans-serif;color:#e5e5e7}
+#peek.on{display:grid}
+#peek .top{grid-column:1/-1;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;gap:10px;align-items:center}
+#peek .top svg{width:28px;height:28px;flex:none}
+#peek .top b{font:600 13.5px ui-monospace,Menlo,monospace;color:#fff}
+#peek .top small{display:block;color:#9a9aa0;font-size:12px}
+#peek .pv{padding:10px 12px;max-height:300px;overflow:hidden;background:#141416;border-right:1px solid rgba(255,255,255,.07);font-size:11.5px;position:relative}
+#peek .pv::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,#141416)}
+#peek .pv h6{margin:0 0 6px;font-size:10.5px;color:#8e8e93;font-weight:600;letter-spacing:.06em}
+#peek .ex{padding:10px 14px 12px;display:flex;flex-direction:column;gap:9px}
+#peek .ex h6{margin:0;font-size:10.5px;letter-spacing:.06em;color:#8e8e93;font-weight:700}
+#peek .ex p{margin:2px 0 0}
+#peek .ex .do{background:rgba(10,132,255,.16);border:1px solid rgba(10,132,255,.4);border-radius:8px;padding:7px 9px}
+.pvl{display:flex;align-items:center;gap:6px;padding:2px 0}.pvl svg{width:15px;height:15px}
+/* viewer + modal */
+.viewer{position:absolute;z-index:30;left:6%;right:6%;top:30px;bottom:178px;display:flex;flex-direction:column;background:#1c1c1e;border:1px solid rgba(255,255,255,.15);border-radius:12px;box-shadow:0 30px 90px rgba(0,0,0,.7);overflow:hidden}
+.viewer .vt{height:40px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;background:#2a2a2e;border-bottom:1px solid #111}
+.viewer .vt .lights{padding:0}.viewer .vt .lights i:first-child{cursor:pointer}
+.viewer .vt b{margin:0 auto;font-size:13px;padding-right:50px}
+.viewer .vb{flex:1;overflow:auto;padding:18px 24px;font-size:13.5px}
+.viewer .va{flex:none;padding:12px 16px;border-top:1px solid #333;display:flex;align-items:center;gap:12px;background:#232326}
+.viewer .va small{color:#8e8e93}
+.big{border:0;border-radius:10px;padding:12px 20px;font-weight:700;font-size:15px;background:#0a84ff;color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(10,132,255,.35)}
+.big:disabled{opacity:.5}
+.md h1{font-size:18px;margin:0 0 10px}.md h2{font-size:14px;margin:16px 0 6px;color:#9ad1ff}
+.md p{margin:4px 0}.md .li{padding-left:16px;position:relative;margin:3px 0}.md .li::before{content:"•";position:absolute;left:3px;color:#8e8e93}
+.md table{border-collapse:collapse;margin:6px 0;font-size:12.5px;width:100%}.md td{border:1px solid #3a3a40;padding:4px 7px;vertical-align:top}.md tr:first-child td{background:#2a2a30;font-weight:600}
+.md pre{background:#111114;border:1px solid #333;border-radius:8px;padding:10px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;color:#c8e1ff;margin:6px 0}
+.md code{font:12px ui-monospace,Menlo,monospace;background:#2a2a30;padding:1px 4px;border-radius:4px}
+.md .gap{height:6px}
+.modal{position:absolute;z-index:40;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
+.modal .card{width:min(520px,92%);padding:22px;border-radius:14px}
+.modal h3{margin:0 0 8px;font-size:18px}.modal p{margin:0 0 14px;color:#d1d1d6;font-size:13.5px}
+.modal .row2{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:1000px){
+ #desk{height:auto;min-height:0;overflow:visible}
+ .stage{position:static;display:flex;flex-direction:column;padding:12px}
+ #tk{max-height:none}#steps{max-height:340px}
+ .fw{grid-template-columns:1fr;height:560px;flex:none}.side{display:none}
+ .lh{display:none}.row{grid-template-columns:1fr;padding:6px 10px}.row .kd{display:none}.lbl{white-space:normal;font-size:12px}
+ .icons{flex-direction:row;justify-content:center}
+ .viewer{position:fixed;left:8px;right:8px;top:70px;bottom:20px}
+ .ctr{gap:12px}
+}
+</style>
+<div id="desk">
+ <div class="mb"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span><div class="r"><span>ICM Sandbox · practice only, nothing here is real</span><span id="clock"></span></div></div>
+ <div class="stage">
+  <aside id="tk" class="glass">
+   <div class="tk-hd"><div class="tk-k">ICM SANDBOX · PICK A WORKFLOW</div><select id="simsel" aria-label="Pick a workflow to practice"></select></div>
+   <dl class="tk-card" id="card"></dl>
+   <div class="tk-ph" id="phases"></div>
+   <p class="tk-intro" id="intro"></p>
+   <ol id="steps"></ol>
+   <div class="tk-ft"><div class="bar"><i id="prog"></i></div><span id="progt"></span><button id="reset">Start over</button></div>
+  </aside>
+  <div class="ctr" id="ctr">
+   <div class="fw" id="fw">
+    <nav class="side" id="side"></nav>
+    <div class="main">
+     <div class="tb"><button id="bk" aria-label="Back">‹</button><button id="fd" aria-label="Forward">›</button><b id="ttl"></b><span class="why">Hover anything to see what it is. Double-click to open.</span></div>
+     <div class="list" id="list"></div>
+     <div class="pb" id="pb"></div>
+     <div class="st" id="st"></div>
+    </div>
+   </div>
+   <div id="act" class="glass"><div class="hd"><span>●</span>Agent activity — what each agent read and wrote, in [brackets]</div><div id="log"></div></div>
+  </div>
+  <div class="icons" id="icons"></div>
+ </div>
+</div>
+<div id="peek"></div>
+<script>
+/* ICM Sandbox data — every workflow simulation. Sample names only; swap the data and it works for anyone. */
+(function(){
+const F=(n,o={})=>({t:'f',n,...o});
+const D=(n,o={},c=[])=>({t:'d',n,...o,c});
+const S=(n,l,body)=>F(n,{script:true,l,body});
+const FENCE='```';
+const code=t=>FENCE+'\n'+t+'\n'+FENCE;
+const chk=(n,verdict,by)=>F(n+'.check.md',{body:`# ${n}.check.md\n${verdict}\nChecked by: ${by}`});
+const AGENT_COLORS={'Grok Build':'#fbbf24','Grok':'#fbbf24','Claude':'#f0997b','Claude Code':'#f0997b','Claude in Chrome':'#f0997b','Codex':'#34d399','Gemini':'#7cb4ff','Jev':'#c4a1ff','script':'#9ca3af','Blender':'#fb923c','TranscriptDock':'#5eead4','Blotato':'#f472b6'};
 
-<main><h1>Sandbox (ICM practice)</h1><p class="lede">Where Sam practices setting up the full ICM structures.</p>
-<div class="grid">
-<div class="card"><span>practice</span><h2>Empty for now</h2><p>The form is here. The reps go here.</p></div>
-</div></main></body></html>
+/* ---------- shared step helpers ---------- */
+const open3=wf=>[
+ {t:'Open this workflow',say:`Click ICM in the Finder sidebar, then double-click the ${wf} folder.`,go:'@'},
+ {t:'Read the rules (just hover)',say:'Hover AGENTS.md — don\'t open it. Read the pop-up. This is what every agent in this workflow reads first.',hover:'@/AGENTS.md'},
+ {t:'Open the map',say:'Double-click CONTEXT.md. It lists every step in order: what goes in, what comes out, who checks.',open:'@/CONTEXT.md'}];
+const newJob=(job,input,extra=[])=>({t:'Start a new job',say:`Open _tools and double-click new-job. Press the big button. It makes a fresh folder jobs/${job}/ with the ONE input inside.`,act:'@/_tools/new-job',btn:`Run new-job “${job}”`,log:[['script',`copied a blank job → jobs/${job}/`],['script','wrote 00_input from the form. Tokens used: 0.'],...extra],add:[['@/jobs',D(job,{},[input])]]});
+const runStep=(n,who,job,outs,log,say)=>({t:`Run step ${n.slice(0,2)}`,say:say||`Open steps › ${n} and double-click its CONTEXT.md (the job card). Press the button to hand this ONE step to ${who}.`,act:`@/steps/${n}/CONTEXT.md`,btn:`Tell ${who}: run step ${n.slice(0,2)} for ${job}`,log,add:[[`@/jobs/${job}`,outs]]});
+const next=(job,file,btn,outs,log,say,extra={})=>Object.assign({t:btn.replace(/ —.*/,''),say:say||`Open jobs › ${job} and double-click ${file}. Read it, then press the button.`,act:`@/jobs/${job}/${file}`,btn,log,add:outs?[[`@/jobs/${job}`,outs]]:[]},extra);
+const look=(path,t,say)=>({t,say,open:path});
+const hov=(path,t,say)=>({t,say,hover:path});
+const note=(t,say,btn)=>({t,say,note:true,btn});
+
+/* ---------- company-wide files ---------- */
+function stdShared(){return D('_shared',{role:'shared'},[
+ F('design-bible.md',{l:'your look rules, saved once (full version: kobestar.com/design-formatting)',k:'Your design rules: dark by default, one big button per page, exact logo files only.',w:'Every workflow that makes something visual points here instead of keeping its own copy.',d:'Edit only when your look changes for everything.',body:`# design-bible.md\nThe one place your look rules live. Full version: kobestar.com/design-formatting/\n- Dark by default; light is the small secondary option\n- One job per page, one big button\n- Logos: the exact file, never redrawn\n- Text: 14 on desktop, 16–17 on phone`}),
+ F('tools.md',{l:'every tool agents may use + WHERE its key lives (never the key) — mirrors kobestar.com/tools',k:'The list of tools your agents are allowed to use and how to reach each one.',w:'Agents stop googling and guessing. If it\'s not on this list, they don\'t use it.',d:'Add one line here (and on kobestar.com/tools) whenever you add a tool. Never paste a key here.',body:`# tools.md — every tool agents may use\nMirrors kobestar.com/tools. Keys are NEVER written here, only where they live.\n| Tool | Does | Agents reach it by | Key lives in |\n| TranscriptDock | video link → transcript | connector (sign-in) or _tools | none with sign-in |\n| Blotato | schedules posts | connector | sign-in |\n| Blender | 3D scenes | MCP on the M3 | none |\n| Screenshot API | screenshots apps/sites | _tools/shot | Mac Keychain: shot-api |\n| ClinVar | public genetics records | _tools/pull-clinvar | none |`}),
+ F('voice.md',{l:'how you sound in captions, messages and posts',k:'Your writing voice, in a few rules.',w:'So every agent writes like you, not like a robot.',d:'Update when your voice changes.',body:`# voice.md\n- Short. Plain. No hype words.\n- Say the thing, then stop.`})]);}
+
+/* ---------- workflow builder ---------- */
+function agentsBody(w){return `# AGENTS.md — ${w.title}\nRuns on: ${w.on}\nMaker: ${w.maker}\nChecker: ${w.checker}\nSam approves: ${w.approve}\n## Rules\n1. Read CONTEXT.md next. Then do ONE step.\n2. Read only that step's CONTEXT.md and the files it lists.\n3. Write exactly ONE result into jobs/<job>/, named with the step number.\n4. The checker writes <step>.check.md: pass, or fail + why. A fail stops this job.\n5. Never edit steps/, _shared/ or _tools/. Suggest changes in jobs/<job>/notes.md.\n6. Keys and passwords never go in any file. ICM/_shared/tools.md says where they live.\n7. Never read _archive/.${(w.rules||[]).map((r,i)=>`\n${i+8}. ${r}`).join('')}`}
+function mapBody(w){return `# CONTEXT.md — the map\nMakes: ${w.makes}\nOne run = one folder in jobs/. Steps run in order. Each step makes ONE file.\n| Step | Reads | Makes | Done by | OK'd by |\n${w.steps.map(s=>`| ${s.n} | ${s.in.map(x=>x[0].split('/').pop()).join(', ')} | ${s.out} | ${s.who} | ${s.gate||'checker'} |`).join('\n')}\nA FAIL in any .check.md stops that job only.`}
+function contractBody(s){return `# ${s.n} — ${s.t}\nDone by: ${s.who}${s.gate?`\nNeeds OK from: ${s.gate}`:''}\n## Inputs\n| File | Why |\n${s.in.map(x=>`| ${x[0]} | ${x[1]} |`).join('\n')}\n## Process\n${s.proc.map((p,i)=>`${i+1}. ${p}`).join('\n')}\n## Output (exactly one)\n| Makes | Where |\n| ${s.out} | jobs/<job>/ |\n## Check\n${s.check}${(s.extra||[]).map(x=>'\n- '+x).join('')}`}
+function buildWF(w){return D(w.folder||w.id,{role:'wf',wf:w.id},[
+ F('AGENTS.md',{role:'wfAgents',body:agentsBody(w)}),
+ F('CONTEXT.md',{role:'wfMap',body:mapBody(w)}),
+ D('steps',{role:'steps'},w.steps.map(s=>D(s.n,{role:'step',st:s},[F('CONTEXT.md',{role:'contract',st:s,body:contractBody(s)}),...(s.refs?[D('references',{role:'refs'},JSON.parse(JSON.stringify(s.refs)))]:[])]))),
+ D('_shared',{role:'wfShared'},JSON.parse(JSON.stringify(w.shared||[]))),
+ D('_tools',{role:'tools'},JSON.parse(JSON.stringify(w.tools||[]))),
+ D('jobs',{role:'jobs'},JSON.parse(JSON.stringify(w.jobs||[])))])}
+const NEWJOB=S('new-job','copies a blank job folder into jobs/ and writes 00_input',`#!/bin/zsh\n# new-job <name>\n# Makes jobs/<name>/ and writes 00_input from the form or CSV row.\n# Printed software: no AI, no tokens, same result every time.`);
+
+/* =====================================================================
+   1. CLIENT ONE-PAGER ($200)
+   ===================================================================== */
+const onepager={id:'client-one-pager',group:'Client work',title:'Client one-pager ($200)',makes:'a live one-page website for one client',on:'Primary iMac',maker:'Grok Build (in Cursor)',checker:'Claude in Chrome (sidebar)',approve:'the plan, and anything a client will see',
+ rules:['Prices and promises come only from _shared/pricing.md.'],
+ steps:[
+  {n:'01_brief',t:'Turn the client form into a one-page plan',who:'Grok Build',gate:'Sam',in:[['jobs/<job>/00_input.md','what the client sent'],['_shared/pricing.md','what $200 includes'],['ICM/_shared/design-bible.md','your look rules']],proc:['Pick ONE headline and ONE main button.','List the sections (4 max).','List every link the client gave.'],out:'01_brief.md',check:'Claude in Chrome: one headline, one main button, every link opens.'},
+  {n:'02_build',t:'Build the page from the starter',who:'Grok Build',in:[['jobs/<job>/01_brief.md','the approved plan'],['_shared/one-pager-starter/','the starter every client gets']],proc:['Copy the starter.','Fill in what the brief says. Change nothing else.','Save as one HTML file.'],out:'02_site.html',check:'Claude in Chrome opens it at phone size and desktop size: nothing broken, the button works.'},
+  {n:'03_publish',t:'Put it online',who:'script (_tools/publish)',gate:'Sam',in:[['jobs/<job>/02_site.html','the approved page']],proc:['Upload to the client\'s domain.','Load the link and time it.'],out:'03_live-link.md',check:'script: the link loads (status 200).'},
+  {n:'04_handoff',t:'Write the message to the client',who:'Grok Build',gate:'Sam (you send it yourself)',in:[['jobs/<job>/03_live-link.md','the live link'],['_shared/pricing.md','what an edit costs']],proc:['Short text: the link, what\'s included, how to ask for an edit.'],out:'04_client-message.md',check:'Sam reads it and sends it himself.'}],
+ shared:[F('pricing.md',{l:'what each tier includes and what edits cost — the ONE home for prices',body:`# pricing.md\n| Tier | Price | Includes |\n| One-pager | $200 | one page, client's domain, ready in 48h |\n| + music player | more | the upsell tier |\nEdits after launch: $60/hr, 1-hour minimum.`}),D('one-pager-starter',{l:'the starter page every client gets — your best reference',k:'A finished, good-looking page with blanks where client details go.',w:'Starting from a great starter beats starting from a blank page every time.',d:'Improve the starter and every future client gets the upgrade.'},[F('index.html',{body:code('<!-- starter: swap {{ARTIST}}, {{SONG}}, {{BUTTON}} -->\n<h1>{{ARTIST}} — {{SONG}}</h1>\n<a class="big">{{BUTTON}}</a>')}),F('style.css',{body:'/* dark, one big button */'})])],
+ tools:[NEWJOB,S('publish','uploads the page to the client\'s domain and checks it loads',`#!/bin/zsh\n# publish <job>\n# Uploads jobs/<job>/02_site.html, loads the link, writes 03_live-link.md\n# No AI. No tokens.`),S('check-links','opens every link in a file and lists the broken ones',`#!/bin/zsh\n# check-links <file> — prints any link that doesn't load`)],
+ phases:[
+ {name:'Run it',intro:'First time: we go slow. Every click teaches one piece.',outro:'One input (the form) became one plan, one page, one link, one message. Every step made ONE file, and each file is numbered so you can read the job like a receipt.',steps:[
+  {t:'Go to the one home',say:'In the Finder window, click ICM in the left sidebar (the star). Every workflow lives here and only here.',go:'ICM'},
+  hov('ICM/AGENTS.md','Meet the front door (hover)','Hover AGENTS.md. Don\'t open it. Read the pop-up — it explains why the name can\'t change.'),
+  {t:'Open the workflow',say:'Double-click client-one-pager.',go:'@'},
+  hov('@/AGENTS.md','Read this workflow\'s rules (hover)','Hover this AGENTS.md. Same name, but this one is only for this workflow: who makes, who checks, what you approve.'),
+  look('@/CONTEXT.md','Open the map','Double-click CONTEXT.md. Four steps, in order. Each makes one file.'),
+  {t:'Look inside a step',say:'Close the map (red dot). Open steps, then 01_brief.',go:'@/steps/01_brief'},
+  hov('@/steps/01_brief/CONTEXT.md','Read a job card (hover)','Hover CONTEXT.md. This is ONE step\'s job card: what it reads, what it does, the one file it makes.'),
+  note('steps/ vs jobs/','Remember this one rule: steps/ holds INSTRUCTIONS (same every time). jobs/ holds RESULTS (new for every client). They never mix.'),
+  newJob('client-ace',F('00_input.md',{body:`# 00_input.md — what Ace sent (sample client)\nArtist: Ace\nNewest song: "Night Shift"\nWants: fans to pre-save the song\nLinks: Spotify, Instagram, YouTube\nDomain: ace.lol (cheap test domain)\nPaid: $200`})),
+  look('@/jobs/client-ace/00_input.md','Check the one input','Open jobs › client-ace › 00_input.md. Everything from here on is made from this file. If it\'s wrong, fix it NOW.'),
+  runStep('01_brief','Grok Build','client-ace',[F('01_brief.md',{body:`# 01_brief.md — plan for Ace\nHeadline: ACE — "Night Shift" out Friday\nMain button (only one): Pre-save "Night Shift"\nSections: hero video · the song · socials · booking email\nLinks: Spotify ✓ Instagram ✓ YouTube ✓\nStarter: _shared/one-pager-starter (dark)`}),chk('01_brief','pass — 1 headline, 1 main button, 3 of 3 links open','Claude in Chrome')],[['Grok Build','read AGENTS.md (14 lines) → CONTEXT.md → steps/01_brief/CONTEXT.md'],['Grok Build','read jobs/client-ace/00_input.md, _shared/pricing.md, ICM/_shared/design-bible.md'],['Grok Build','wrote jobs/client-ace/01_brief.md'],['Claude in Chrome','opened 3 links → all load. wrote 01_brief.check.md: pass']]),
+  next('client-ace','01_brief.md','Approve the plan — run step 02',[F('02_site.html',{body:code('<!-- 02_site.html — the whole site in one file -->\n<h1>ACE — "Night Shift" out Friday</h1>\n<a class="big">Pre-save "Night Shift"</a>')}),chk('02_site','pass — phone + desktop OK, button works','Claude in Chrome')],[['Sam','Approved. Looks right.'],['Grok Build','copied _shared/one-pager-starter → filled from 01_brief.md'],['Grok Build','wrote jobs/client-ace/02_site.html'],['Claude in Chrome','opened it at 390px and 1440px wide. Button works. pass']],'Open jobs › client-ace › 01_brief.md. This step needs YOU. Read it, then approve.'),
+  next('client-ace','02_site.html','Approve the site — run step 03',[F('03_live-link.md',{body:`# 03_live-link.md\nLive: https://ace.lol\nLoads in 0.8s (status 200)\nMade by: _tools/publish — a script, no AI, no tokens`})],[['script','publish client-ace → uploaded 02_site.html'],['script','https://ace.lol → 200 OK. wrote 03_live-link.md']]),
+  next('client-ace','03_live-link.md','Run step 04 — draft the client message',[F('04_client-message.md',{body:`# 04_client-message.md (draft — YOU send it)\nAce — your page is live: ace.lol\nIncluded: the page, your domain, the pre-save button.\nWant a change after launch? $60/hr, 1-hour minimum. Just text me.`})],[['Grok Build','read 03_live-link.md + _shared/pricing.md'],['Grok Build','wrote 04_client-message.md (draft only — agents never message clients)']]),
+  next('client-ace','04_client-message.md','I sent it myself — close the job',null,[['Sam','Sent. Job closed.']],'Open 04_client-message.md. Agents never message clients. You send it, then close the job.')]},
+ {name:'Improve',intro:'Three clients later. Every time, you rewrote the headline by hand. When you fix the same thing 3 times, the STEP needs a better rule — not you.',outro:'Improving = fewer steps, better rules, better starting reference. The folder got SMALLER, not bigger. That\'s how you know it\'s a real improvement.',
+  setup:{add:[['@/jobs',[D('client-bando',{},[F('00_input.md',{body:'# 00_input.md — Bando (sample)'}),F('01_brief.md',{body:'# 01_brief.md\nHeadline: Welcome to my page'}),F('notes.md',{body:`# notes.md — what Sam fixed by hand\n- Changed headline "Welcome to my page" → "BANDO — Ghetto Gospel out now". 3rd client in a row.`})]),D('client-cee',{},[F('00_input.md',{body:'# 00_input.md — Cee (sample)'}),F('notes.md',{body:'# notes.md\n- Rewrote the headline again: artist name + newest song.'})])]]]},
+  steps:[
+  look('@/jobs/client-bando/notes.md','See what you keep fixing','Open jobs › client-bando › notes.md. Same fix, third client in a row.'),
+  {t:'Turn the fix into a rule',say:'Open steps › 01_brief › CONTEXT.md. Press the button to add ONE line to the job card.',act:'@/steps/01_brief/CONTEXT.md',btn:'Add the rule: headline = ARTIST — newest song',log:[['Claude','added 1 line to steps/01_brief/CONTEXT.md (34 → 35 lines, under the 80-line limit)']],edit:[['@/steps/01_brief/CONTEXT.md',{body:'# 01_brief — Turn the client form into a one-page plan\n## NEW RULE\n- Headline is always: ARTIST — "newest song" + what to do\n(rest of the card unchanged)'}]]},
+  hov('@/steps/04_handoff','Spot a step that doesn\'t need an agent','Hover 04_handoff. The client message is the same every time except the link. Same input → same output = printed software, not an agent.'),
+  {t:'Replace step 04 with a script',say:'Open steps › 04_handoff › CONTEXT.md and press the button. The step moves to _archive and a script + template take its place.',act:'@/steps/04_handoff/CONTEXT.md',btn:'Swap step 04 for a script + template',log:[['Claude','made _shared/client-message-template.md and _tools/client-message'],['script','moved steps/04_handoff → _archive/ (not deleted)'],['Claude','updated CONTEXT.md: 4 steps → 3 steps + 1 script']],add:[['@',D('_archive')],['@/_shared',F('client-message-template.md',{body:'Hey {{ARTIST}} — your page is live: {{LINK}}\nEdits after launch: $60/hr, 1-hour minimum.'})],['@/_tools',S('client-message','fills the message template with the live link — no AI',`#!/bin/zsh\n# client-message <job> → 04_client-message.md from the template`)]],mv:[['@/steps/04_handoff','@/_archive']]},
+  {t:'See where old things go',say:'Open _archive. Old steps live here. Agents are told never to read it.',go:'@/_archive'}]},
+ {name:'Iterate',intro:'You love the result. Now 10 rappers buy it the same week. Iterating = same factory, many inputs.',outro:'One fail stopped ONE job. The other nine kept going. That\'s why every job gets its own folder and every step gets a check.',
+  setup:{add:[['@/jobs',F('batch-dec.csv',{l:'list of 10 clients for this batch (one row = one job)',body:'| artist | song | domain |\n| Jay | Low Tide | jay.wtf |\n| Kiki | Glass | kiki.lol |\n| ... 8 more rows | | |'})]]},
+  steps:[
+  hov('@/_shared/one-pager-starter','The style stays locked','Hover one-pager-starter. Every one of the 10 sites starts from this. That\'s why they\'ll all look like YOUR work.'),
+  {t:'Make 10 jobs at once',say:'Open _tools › new-job. This time it reads the CSV and makes 10 job folders.',act:'@/_tools/new-job',btn:'Run new-job for all 10 rows in batch-dec.csv',log:[['script','read jobs/batch-dec.csv → 10 rows'],['script','made 10 job folders, each with its own 00_input.md. Tokens: 0.']],add:[['@/jobs',['jay','kiki','lou','mo','nia','oz','pia','quan','rae','sol'].map(n=>D('client-'+n,{},[F('00_input.md',{body:`# 00_input.md — ${n} (sample)`})]))]]},
+  {t:'Run steps 01–02 overnight',say:'Open steps › 01_brief › CONTEXT.md. Press the button: the M3 runs all 10 jobs while you sleep.',act:'@/steps/01_brief/CONTEXT.md',btn:'Run steps 01–02 for all 10 jobs on the M3 tonight',log:[['Grok Build','job 1/10 … 10/10 → 01_brief.md + 02_site.html each'],['Claude in Chrome','checked 10 sites: 9 pass, 1 FAIL (client-jay)'],['script','client-jay stopped at step 02. The other 9 are waiting for your OK.']],add:[['@/jobs/client-jay',[F('01_brief.md',{body:'# 01_brief.md — Jay'}),F('02_site.html',{body:code('<h1>JAY — "Low Tide"</h1>')}),F('02_site.check.md',{body:'# 02_site.check.md\nfail — Spotify link returns "page not found"\nFix: get the right link in 00_input.md, re-run step 02 for client-jay only.\nChecked by: Claude in Chrome'})]],['@/jobs/client-kiki',[F('01_brief.md',{body:'# 01_brief.md — Kiki'}),F('02_site.html',{body:code('<h1>KIKI — "Glass"</h1>')}),chk('02_site','pass','Claude in Chrome')]]]},
+  {t:'Find the one fail',say:'Open jobs › client-jay. The red file is the fail.',go:'@/jobs/client-jay'},
+  look('@/jobs/client-jay/02_site.check.md','Read why it failed','Open 02_site.check.md. The checker says exactly what broke and how to fix it.'),
+  note('What you just learned','A fail stops ONE job, never the whole factory. Fix the input (the link), re-run just that step for just that client.')]}]};
+
+/* =====================================================================
+   2. LONG STREAM → SHORT CLIPS
+   ===================================================================== */
+const shorts={id:'stream-to-shorts',group:'Content',title:'Long stream → short clips',makes:'scheduled short clips from one long stream',on:'M3 (video is heavy)',maker:'Claude Code',checker:'Gemini (watches each clip)',approve:'which moments become clips, and anything that gets posted',
+ rules:['Never post. Only queue drafts in Blotato. Sam publishes.'],
+ steps:[
+  {n:'01_transcribe',t:'Turn the stream into text with timestamps',who:'script (_tools/transcribe)',in:[['jobs/<job>/00_input.md','the stream link or file']],proc:['On YouTube/TikTok: TranscriptDock. Only a file: the local transcriber.','Keep the timestamps.'],out:'01_transcript.srt',check:'script: transcript length matches video length.'},
+  {n:'02_triage',t:'Find the best moments and tag each one',who:'Claude Code',gate:'Sam (keep or cut each row)',in:[['jobs/<job>/01_transcript.srt','what was said and when'],['_shared/topics.md','the 3 topics: coding, AI, music'],['steps/02_triage/references/hook-rules.md','what makes a strong first line']],proc:['Find moments 20–60 seconds long.','Tag each one: coding, ai, or music.','Score the first line 1–10. Keep the top 15.'],out:'02_moments.csv',check:'Gemini: every moment starts on a full sentence and makes sense alone.',refs:[F('hook-rules.md',{body:'# hook-rules.md\n- First line must make sense with no context.\n- No "so anyway", no "like I said".'})]},
+  {n:'03_cut',t:'Cut the approved moments into vertical clips',who:'script (_tools/cut — no AI)',in:[['jobs/<job>/02_moments.csv','approved rows only'],['jobs/<job>/00_input.md','the video']],proc:['Cut each row into a 9:16 clip.'],out:'03_clips/',check:'script: one clip per approved row.'},
+  {n:'04_caption',t:'Add captions in the style for each topic',who:'script (_tools/caption)',in:[['jobs/<job>/03_clips/','the clips'],['_shared/styles/','one caption style per topic']],proc:['Burn in captions using the style that matches the tag.'],out:'04_captioned/',check:'Gemini: caption words match the audio; nothing important covered.'},
+  {n:'05_schedule',t:'Queue the clips as drafts',who:'Claude Code (via Blotato)',gate:'Sam',in:[['jobs/<job>/04_captioned/','finished clips'],['_shared/posting-plan.md','which account gets which topic']],proc:['Write a caption per clip in ICM/_shared/voice.md style.','Queue in Blotato as DRAFTS. Never post.'],out:'05_schedule.md',check:'Sam approves the queue inside Blotato.'}],
+ shared:[F('topics.md',{l:'the 3 lanes: coding, AI, music',body:'# topics.md\n| tag | what counts |\n| coding | building, Cursor, Claude Code |\n| ai | models, agents, opinions |\n| music | Logic, vocals, beats |'}),D('styles',{l:'one caption style per topic — this is where the 3 lanes split',k:'Three small style files: coding.md, ai.md, music.md.',w:'Same steps for every clip; only the LOOK changes by topic. That\'s why this is one workflow, not three.',d:'Tweak a style and every future clip in that lane changes.'},[F('coding.md',{body:'# coding style\nMono font captions, green highlight'}),F('ai.md',{body:'# ai style\nBold white captions, blue highlight'}),F('music.md',{body:'# music style\nBig word-by-word captions on the beat'})]),F('posting-plan.md',{l:'which account gets which lane',body:'# posting-plan.md\n| tag | account |\n| coding | @samhyde1 |\n| ai | @samhyde1 |\n| music | sammy2k |'})],
+ tools:[NEWJOB,S('transcribe','turns a stream into a timestamped transcript (TranscriptDock or local)','#!/bin/zsh\n# transcribe <job> → 01_transcript.srt'),S('cut','cuts video at the approved timestamps — no AI','#!/bin/zsh\n# cut <job> → 03_clips/ (ffmpeg)'),S('caption','burns in captions using the style for each tag','#!/bin/zsh\n# caption <job> → 04_captioned/')],
+ phases:[
+ {name:'Run it',intro:'One 3-hour stream in. Short clips queued out.',outro:'One stream → nine clips, three lanes, one workflow. You only made two decisions: which moments, and the final queue.',steps:[
+  ...open3('stream-to-shorts'),
+  note('One workflow or three?','ONE. Same input (one stream), same steps. Step 02 tags each moment coding / AI / music, and step 04 picks the caption style for that tag. The 3 lanes live INSIDE one workflow. Split into separate workflows only when the STEPS differ — not the topic.'),
+  newJob('stream-dec-04',F('00_input.md',{body:'# 00_input.md\nStream: 3h 02m, Dec 4 (sample link)\nTopics expected: coding, AI, music'})),
+  runStep('01_transcribe','the transcribe script','stream-dec-04',[F('01_transcript.srt',{body:'1\n00:00:04 --> 00:00:09\nOkay we are live, today we are building the sandbox…'}),chk('01_transcript','pass — 3h 02m of text for 3h 02m of video','script')],[['script','transcribe stream-dec-04 → 1,904 lines with timestamps'],['script','length check: pass. Tokens used: 0']]),
+  next('stream-dec-04','01_transcript.srt','Run step 02 — find the moments',[F('02_moments.csv',{body:'| # | start | end | tag | first line | score |\n| 1 | 00:14:10 | 00:14:52 | coding | "This folder is the whole agent." | 9 |\n| 2 | 01:02:33 | 01:03:20 | music | "Watch me tune this in one pass." | 8 |\n| 3 | 02:10:05 | 02:10:44 | ai | "Mini models don\'t remember. Folders do." | 9 |\n| … | 12 more | | | | |'}),chk('02_moments','pass — 15 moments, all start on full sentences','Gemini')],[['Claude Code','read steps/02_triage/CONTEXT.md + references/hook-rules.md + _shared/topics.md'],['Claude Code','read 01_transcript.srt (only this file from step 01)'],['Claude Code','wrote 02_moments.csv — 15 moments: 6 coding, 4 ai, 5 music'],['Gemini','checked all 15 start on a full sentence: pass']]),
+  look('@/jobs/stream-dec-04/02_moments.csv','Read the moments','Open 02_moments.csv. Each row is one future clip, already tagged with its lane.'),
+  next('stream-dec-04','02_moments.csv','Keep 9 rows — run steps 03 and 04',[D('03_clips',{},['m01.mp4','m02.mp4','m03.mp4'].map(n=>F(n,{body:'(video clip)'}))),D('04_captioned',{},['m01-coding.mp4','m02-music.mp4','m03-ai.mp4'].map(n=>F(n,{body:'(captioned clip)'}))),chk('04_captioned','pass — 9 of 9 captions match the audio','Gemini')],[['Sam','Keep 1, 2, 3, 5, 6, 8, 9, 11, 14. Cut the rest.'],['script','cut → 9 vertical clips (ffmpeg). Tokens: 0'],['script','caption → used styles/coding.md, music.md, ai.md by tag'],['Gemini','watched 9 clips: words match, nothing covered. pass']],'Open 02_moments.csv again. You decide which moments live. Press the button to keep 9.'),
+  hov('@/_shared/styles','See the 3 lanes','Open _shared and hover styles. Three style files = three lanes. Same steps, different look.'),
+  next('stream-dec-04','04_captioned.check.md','Run step 05 — queue drafts in Blotato',[F('05_schedule.md',{body:'# 05_schedule.md\n9 drafts queued in Blotato (NOT posted)\n| clip | account | day |\n| m01-coding | @samhyde1 | Mon |\n| m02-music | sammy2k | Tue |\n| … | | |'})],[['Claude Code','wrote 9 captions in ICM/_shared/voice.md style'],['Blotato','queued 9 drafts. Nothing posted.']],'Open jobs › stream-dec-04 › 04_captioned.check.md and press the button.'),
+  next('stream-dec-04','05_schedule.md','I approved the queue in Blotato',null,[['Sam','Approved. Posting is my call, always.']])]},
+ {name:'Improve',intro:'After three streams you notice: you cut every music moment that starts mid-beat. That fix belongs in the step\'s rules.',outro:'Rules go in references/. Old clips never do. Agents copy what they see — including old mistakes.',
+  setup:{add:[['@/jobs/stream-dec-04',F('notes.md',{body:'# notes.md\n- Cut 4 music moments: all started mid-beat. Same as last 2 streams.'})]]},
+  steps:[
+  look('@/jobs/stream-dec-04/notes.md','See the pattern','Open jobs › stream-dec-04 › notes.md.'),
+  {t:'Add the rule where it belongs',say:'Open steps › 02_triage › references › hook-rules.md and press the button.',act:'@/steps/02_triage/references/hook-rules.md',btn:'Add the rule: music moments start on the first word of a bar',log:[['Claude','added 1 line to hook-rules.md (3 → 4 lines)']],edit:[['@/steps/02_triage/references/hook-rules.md',{body:'# hook-rules.md\n- First line must make sense with no context.\n- No "so anyway", no "like I said".\n- NEW: music moments start on the first word of a bar, never mid-beat.'}]]},
+  note('Why not just save good old clips as examples?','Agents copy examples — including the parts you didn\'t like. A one-line rule you wrote is cleaner than a pile of old clips. Old outputs go to _archive, never to references.')]}]};
+
+/* =====================================================================
+   3. SCREENSHOTS → STYLED IMAGES FOR DOCS
+   ===================================================================== */
+const shots={id:'docs-screenshots',group:'Tools',title:'Screenshots → styled images for docs',makes:'framed, on-brand screenshots placed in a doc',on:'Primary iMac',maker:'Claude in Chrome',checker:'Claude (each image vs its caption)',approve:'the finished doc',
+ steps:[
+  {n:'01_shotlist',t:'List every screenshot the doc needs',who:'Claude in Chrome',in:[['jobs/<job>/00_input.md','the doc draft + which app/site']],proc:['For each section, name the screen, the size, and what to point at.'],out:'01_shotlist.csv',check:'Claude: one row per section that says "see screenshot".'},
+  {n:'02_capture',t:'Take the screenshots',who:'script (_tools/shot — your screenshot API)',in:[['jobs/<job>/01_shotlist.csv','what to capture']],proc:['Capture each row at the listed size.'],out:'02_raw/',check:'script: one image per row, none blank.'},
+  {n:'03_frame',t:'Put each shot on your styled background',who:'script (_tools/frame)',in:[['jobs/<job>/02_raw/','raw shots'],['_shared/frame-style.md','your frame look']],proc:['Add background, rounded corners, shadow, arrow where listed.'],out:'03_framed/',check:'script: every image same size and style.'},
+  {n:'04_place',t:'Drop each image into the doc',who:'Claude',gate:'Sam',in:[['jobs/<job>/03_framed/','finished images'],['jobs/<job>/00_input.md','the doc draft']],proc:['Put each image under its section with a one-line caption.'],out:'04_doc.md',check:'Claude: each image matches its caption.'}],
+ shared:[F('frame-style.md',{l:'your screenshot look: background, corners, shadow',body:'# frame-style.md\nBackground: dark gradient\nCorners: 14px\nShadow: soft\nArrow color: yellow'})],
+ tools:[NEWJOB,S('shot','takes screenshots of apps/sites — calls whichever screenshot API you pick','#!/bin/zsh\n# shot <job>\n# Calls the screenshot API listed in ICM/_shared/tools.md.\n# Key is read from the Mac Keychain (shot-api), never from a file.'),S('frame','puts a screenshot on your styled background','#!/bin/zsh\n# frame <job> → 03_framed/ using _shared/frame-style.md')],
+ phases:[
+ {name:'Run it',intro:'Example: screenshots for a ChatGPT how-to doc.',outro:'Only two steps used an agent. The capture and framing were scripts — same result every time, zero tokens.',steps:[
+  ...open3('docs-screenshots'),
+  note('Which screenshot API?','Whichever one you pick goes in ICM/_shared/tools.md and on kobestar.com/tools. This workflow doesn\'t care which — it just calls _tools/shot. Swap the API later without touching any step.'),
+  newJob('chatgpt-guide',F('00_input.md',{body:'# 00_input.md\nDoc: "How to use ChatGPT projects" (draft)\nApp: chatgpt.com\nSections needing a screenshot: 6'})),
+  runStep('01_shotlist','Claude in Chrome','chatgpt-guide',[F('01_shotlist.csv',{body:'| # | screen | size | point at |\n| 1 | sidebar | 1440x900 | "New project" |\n| 2 | project files | 1440x900 | upload button |\n| … | 4 more | | |'}),chk('01_shotlist','pass — 6 rows for 6 sections','Claude')],[['Claude in Chrome','read the draft → 6 sections need a screenshot'],['Claude in Chrome','wrote 01_shotlist.csv']]),
+  next('chatgpt-guide','01_shotlist.csv','Run steps 02 and 03 (scripts)',[D('02_raw',{},['1.png','2.png'].map(n=>F(n,{body:'(raw screenshot)'}))),D('03_framed',{},['1.png','2.png'].map(n=>F(n,{body:'(framed screenshot)'}))),chk('03_framed','pass — 6 of 6 same size and style','script')],[['script','shot chatgpt-guide → 6 images'],['script','frame chatgpt-guide → 6 framed images. Tokens: 0']]),
+  next('chatgpt-guide','03_framed.check.md','Run step 04 — place images in the doc',[F('04_doc.md',{body:'# How to use ChatGPT projects\n## 1. Make a project\n[image 1] Click "New project" in the sidebar.\n## 2. Add files\n[image 2] …'}),chk('04_doc','pass — 6 images, each matches its caption','Claude')],[['Claude','placed 6 images with captions'],['Claude','checked each image vs caption: pass']]),
+  next('chatgpt-guide','04_doc.md','Approve the doc',null,[['Sam','Approved.']])]},
+ {name:'Improve',intro:'You document the same app every week. Step 01 writes almost the same shot list every time. Same input → same output = it should be printed software.',outro:'Agents in this workflow: 2 → 1. Tokens for steps 01–03: zero. That\'s trading an agent for printed software.',
+  steps:[
+  look('@/jobs/chatgpt-guide/01_shotlist.csv','See the repeat','Open the shot list. Next week\'s will be nearly identical.'),
+  {t:'Trade the agent for a script',say:'Open steps › 01_shotlist › CONTEXT.md and press the button.',act:'@/steps/01_shotlist/CONTEXT.md',btn:'Save this shot list as a template; a script fills it from now on',log:[['Claude','saved _shared/shotlists/chatgpt.csv as the template'],['Claude','wrote _tools/shotlist (picks the right template by app name)'],['script','moved steps/01_shotlist → _archive/']],add:[['@',D('_archive')],['@/_shared',D('shotlists',{l:'saved shot lists, one per app you document often'},[F('chatgpt.csv',{body:'(the shot list, saved once)'})])],['@/_tools',S('shotlist','picks the saved shot list for the app — no AI','#!/bin/zsh\n# shotlist <app> → 01_shotlist.csv from _shared/shotlists/')]],mv:[['@/steps/01_shotlist','@/_archive']]},
+  note('Agent vs printed software','Rule of thumb: if you can describe the step as "same input, same output, every time", it\'s a script. Agents are for judgment: picking, writing, checking meaning.')]}]};
+
+/* =====================================================================
+   4. INSTALL AN API KEY + FIRST CALL
+   ===================================================================== */
+const apikey={id:'api-key-setup',group:'Tools',title:'Install an API key + make the first call',makes:'a working, tested tool in tools.md — with the key kept out of every file',on:'Primary iMac (any Mac works)',maker:'Claude Code',checker:'script (_tools/test-call)',approve:'saving the key (only you type it)',
+ rules:['Never ask Sam to paste a key into chat or into a file.'],
+ steps:[
+  {n:'01_get-key',t:'Make the key on the tool\'s website',who:'Sam (only you)',in:[['jobs/<job>/00_input.md','which tool, which plan']],proc:['Check first: does the tool have a sign-in connector? Then you need no key at all.','If not: make the key on the tool\'s site. Copy it.'],out:'01_key-made.md',check:'Human step. The file says the key exists — it never contains the key.'},
+  {n:'02_store',t:'Save the key in the Mac Keychain',who:'Sam, in Terminal',in:[['jobs/<job>/01_key-made.md','the key\'s name']],proc:['Run: _tools/save-key transcriptdock','Paste when it asks. It goes into the Keychain, not a file.'],out:'02_stored.md',check:'script: the Keychain has an item with that name.'},
+  {n:'03_test-call',t:'Make the first API call',who:'script (_tools/test-call)',in:[['jobs/<job>/02_stored.md','which Keychain item to read']],proc:['Read the key from the Keychain.','Call the simplest read-only address.','Save the answer — never the key.'],out:'03_test-call.md',check:'script: status 200 = pass.'},
+  {n:'04_register',t:'Add it to the one tool list',who:'Claude Code',gate:'Sam',in:[['jobs/<job>/03_test-call.md','proof it works'],['ICM/_shared/tools.md','the tool list']],proc:['Add one line: tool, what it does, how agents reach it, where the key lives.','Same line on kobestar.com/tools.'],out:'04_registered.md',check:'Sam OKs the new line.'}],
+ tools:[NEWJOB,S('save-key','asks you to paste a key and stores it in the Mac Keychain',`#!/bin/zsh\n# save-key <name>\n# -w with nothing after it = macOS asks you to paste.\n# The key never lands in a file or your shell history.\nsecurity add-generic-password -U -a imac -s "$1" -w`),S('test-call','reads the key from the Keychain and makes one read-only call',`#!/bin/zsh\n# test-call transcriptdock\nKEY=$(security find-generic-password -a imac -s transcriptdock -w)\ncurl -s -o /dev/null -w "%{http_code}" \\\n  -H "Authorization: Bearer $KEY" \\\n  https://www.transcriptdock.com/v1/capabilities\n# prints 200 if it works. The key is never printed.`)],
+ phases:[
+ {name:'Run it',intro:'Example tool: TranscriptDock (turns video links into transcripts).',outro:'The key lives in ONE place (the Mac Keychain). Files only say WHERE it lives. If this folder ever leaks — or goes public on GitHub — nothing secret goes with it.',steps:[
+  ...open3('api-key-setup'),
+  note('The one rule','Keys never go in files, chats, or kobestar.com. Files only say WHERE the key lives. kobestar.com is public — treat it like a billboard.'),
+  newJob('transcriptdock',F('00_input.md',{body:'# 00_input.md\nTool: TranscriptDock\nWhy: video links → transcripts for agents\nPlan: trial'})),
+  {t:'Step 01 is yours',say:'Open steps › 01_get-key › CONTEXT.md. You make the key on the website yourself. Press the button when done.',act:'@/steps/01_get-key/CONTEXT.md',btn:'I made the key on transcriptdock.com',log:[['Sam','Made it. Name: transcriptdock.'],['Claude Code','wrote 01_key-made.md (says the key exists — does NOT contain it)']],add:[['@/jobs/transcriptdock',F('01_key-made.md',{body:'# 01_key-made.md\nKey made: yes (trial plan)\nName: transcriptdock\nThe key itself: NOT HERE. Never here.'})]]},
+  look('@/_tools/save-key','See how the key is stored','Open _tools › save-key. One line. It asks you to paste and drops the key in the Mac Keychain.'),
+  next('transcriptdock','01_key-made.md','Run save-key — I\'ll paste it into Terminal',[F('02_stored.md',{body:'# 02_stored.md\nKeychain item: transcriptdock (account: imac)\nStored: yes'}),chk('02_stored','pass — Keychain item found','script')],[['script','save-key transcriptdock → macOS asked for the key'],['Sam','Pasted it into Terminal. Not into chat.'],['script','Keychain item exists. pass']]),
+  next('transcriptdock','02_stored.md','Run step 03 — first API call',[F('03_test-call.md',{body:'# 03_test-call.md\nCalled: GET /v1/capabilities\nAnswer: 200 OK\nPlan can: captions_only (YouTube, TikTok)\nThe key was read from the Keychain and never printed.'}),chk('03_test-call','pass — status 200','script')],[['script','test-call transcriptdock → 200'],['script','wrote 03_test-call.md. Tokens: 0']]),
+  next('transcriptdock','03_test-call.md','Run step 04 — add it to tools.md',[F('04_registered.md',{body:'# 04_registered.md\nAdded to ICM/_shared/tools.md and kobestar.com/tools:\n| TranscriptDock | video → transcript | _tools or connector | Keychain: transcriptdock |'})],[['Claude Code','added 1 line to ICM/_shared/tools.md'],['Claude Code','same line queued for kobestar.com/tools (no key, just where it lives)']]),
+  next('transcriptdock','04_registered.md','Approve the new line',null,[['Sam','Approved.']])]},
+ {name:'Improve',intro:'Better reference: TranscriptDock also offers a hosted connector that signs you in — no key to make, store or leak.',outro:'The best key is no key. Start from the better reference: check for a sign-in connector first, keys are plan B.',
+  steps:[
+  {t:'Change step 01\'s rule',say:'Open steps › 01_get-key › CONTEXT.md and press the button.',act:'@/steps/01_get-key/CONTEXT.md',btn:'Add rule: try a sign-in connector first; key is plan B',log:[['Claude','added 1 line to steps/01_get-key/CONTEXT.md']],edit:[['@/steps/01_get-key/CONTEXT.md',{body:'# 01_get-key\n## NEW RULE\n- First check for a sign-in connector (TranscriptDock has one).\n- If it exists: connect it, skip steps 02–03, go to 04.\n(rest unchanged)'}]]},
+  note('Why the test is a script','Testing a key is a yes/no question: 200 or not. Never spend an agent on a yes/no question a script can answer.')]}]};
+
+/* =====================================================================
+   5. CLIENT STEMS EXPORT (LOGIC PRO)
+   ===================================================================== */
+const stems={id:'client-stems',group:'Client work',title:'Client stems export (Logic Pro)',makes:'every song\'s stems, named and checked, in one Drive folder for the client',on:'Primary iMac (Logic Pro)',maker:'Grok Build (drives Logic\'s menus)',checker:'script (_tools/check-stems)',approve:'the Drive folder before the client gets the link',
+ steps:[
+  {n:'01_inventory',t:'List every session for this client',who:'script (_tools/inventory)',in:[['jobs/<job>/00_input.md','client name + the folder with all his sessions']],proc:['Find every Logic project in that folder.','Count the tracks in each.'],out:'01_inventory.csv',check:'script: every project listed once.'},
+  {n:'02_export',t:'Export all tracks of every song',who:'Grok Build (drives Logic)',in:[['jobs/<job>/01_inventory.csv','which projects'],['_shared/export-settings.md','format, bit depth, what to include']],proc:['Open each project.','File › Export › All Tracks as Audio Files, with the settings file.','One folder per song.'],out:'02_stems/',check:'script check-stems: files per song = track count; all the same length.'},
+  {n:'03_name',t:'Rename every file the same way',who:'script (_tools/rename)',in:[['jobs/<job>/02_stems/','raw exports']],proc:['Rename to: Song - 01 Lead Vox.wav'],out:'03_named/',check:'script: every name matches the pattern.'},
+  {n:'04_deliver',t:'Upload ready folders to Drive',who:'script (_tools/to-drive)',gate:'Sam',in:[['jobs/<job>/03_named/','finished stems']],proc:['Upload unzipped folders (Drive can\'t unzip).','Write the full Drive path.'],out:'04_delivery.md',check:'Sam opens the Drive folder before sending the link.'}],
+ shared:[F('export-settings.md',{l:'how every export is set: format, bit depth, what to include',body:'# export-settings.md\nFormat: WAV, 24-bit, 48 kHz\nStart: bar 1 for every track (so they line up)\nInclude: every track'})],
+ tools:[NEWJOB,S('inventory','lists every Logic project in a folder with its track count','#!/bin/zsh\n# inventory <job> → 01_inventory.csv'),S('check-stems','counts files per song and checks they all line up','#!/bin/zsh\n# check-stems <job> → pass/fail per song'),S('rename','renames stems to one pattern','#!/bin/zsh\n# rename <job> → 03_named/'),S('to-drive','uploads ready (unzipped) folders to Drive','#!/bin/zsh\n# to-drive <job> → My Drive › Clients › <client> › Stems')],
+ phases:[
+ {name:'Run it',intro:'A client learned to engineer and wants all of his files. All his sessions are in one folder.',outro:'One input (his folder) → one Drive folder of clean stems. The only agent work was clicking Logic\'s menus; everything else was scripts and checks.',steps:[
+  ...open3('client-stems'),
+  newJob('client-dre',F('00_input.md',{body:'# 00_input.md\nClient: Dre (sample)\nSessions folder: Macintosh HD › Users › imac › Music › Sessions › Dre\nWants: every song, every track'})),
+  runStep('01_inventory','the inventory script','client-dre',[F('01_inventory.csv',{body:'| song | project | tracks |\n| Low Tide | LowTide.logicx | 15 |\n| Glass | Glass.logicx | 22 |\n| … 9 more | | |'})],[['script','found 11 Logic projects → 01_inventory.csv. Tokens: 0']]),
+  next('client-dre','01_inventory.csv','Run step 02 — export every song',[D('02_stems',{},[D('Low Tide',{},['Kick.wav','Snare.wav','Lead Vox.wav'].map(n=>F(n,{body:'(audio)'}))),D('Glass',{},['Kick.wav','808.wav','Lead Vox.wav'].map(n=>F(n,{body:'(audio)'})))]),F('02_stems.check.md',{body:'# 02_stems.check.md\nfail — Low Tide: 14 files, expected 15 (a muted track was skipped)\n10 of 11 songs pass.\nChecked by: script check-stems'})],[['Grok Build','opened LowTide.logicx → File › Export › All Tracks as Audio Files'],['Grok Build','… 11 of 11 projects exported'],['script','check-stems: 10 pass, 1 FAIL (Low Tide 14/15)']]),
+  look('@/jobs/client-dre/02_stems.check.md','Read the fail','Open 02_stems.check.md. One song is missing a track.')]},
+ {name:'Improve',intro:'Muted tracks got skipped. Don\'t fix the song by hand — fix the setting so it never happens again.',outro:'You fixed the factory (export-settings.md), then re-ran ONE song. Next client, this can\'t happen.',
+  steps:[
+  {t:'Fix the setting, not the song',say:'Open _shared › export-settings.md and press the button.',act:'@/_shared/export-settings.md',btn:'Add rule: unmute everything before export, include muted tracks',log:[['Claude','added 1 line to _shared/export-settings.md']],edit:[['@/_shared/export-settings.md',{body:'# export-settings.md\nFormat: WAV, 24-bit, 48 kHz\nStart: bar 1 for every track\nInclude: every track — NEW: muted tracks too'}]]},
+  next('client-dre','02_stems.check.md','Re-run step 02 for Low Tide only',[F('02_stems.check.md',{body:'# 02_stems.check.md\npass — 11 of 11 songs, every file count matches\nChecked by: script check-stems'}),F('03_named.check.md',{body:'# 03_named.check.md\npass — every file matches "Song - 01 Lead Vox.wav"\nChecked by: script'}),F('04_delivery.md',{body:'# 04_delivery.md\nDrive: My Drive → Clients → Dre → Stems\n11 song folders, unzipped, ready'})],[['Grok Build','re-exported Low Tide only'],['script','check-stems: 11/11 pass'],['script','rename → 03_named/ ; to-drive → uploaded 11 folders']],'Open jobs › client-dre › 02_stems.check.md and press the button.'),
+  look('@/jobs/client-dre/04_delivery.md','Check where it landed','Open 04_delivery.md. Full Drive path — check it, then send the link yourself.')]}]};
+
+/* =====================================================================
+   6. INSTALL A DOWNLOADED DASHBOARD TEMPLATE
+   ===================================================================== */
+const template={id:'install-template',group:'Builds',title:'Install a downloaded dashboard template',makes:'a template running on your Mac, checked and on-brand',on:'Primary iMac',maker:'Codex',checker:'Claude in Chrome',approve:'running anything you downloaded, and the final look',
+ rules:['Never run install commands before 02_vet passes.'],
+ steps:[
+  {n:'01_unpack',t:'Unzip it and list what\'s inside',who:'script (_tools/unpack)',in:[['jobs/<job>/00_input.md','the zip, where you bought it, the license']],proc:['Unzip into this job.','List files, framework, license.'],out:'01_contents.md',check:'script: unzipped, license file found.'},
+  {n:'02_vet',t:'Check every package is real before installing',who:'Codex',gate:'Sam',in:[['jobs/<job>/01_contents.md','the package list']],proc:['Check each package is the real one from its real publisher.','Flag anything that runs code during install.'],out:'02_vet.md',check:'Sam reads the flags and says go.'},
+  {n:'03_run-local',t:'Run it on your Mac only',who:'Codex',in:[['jobs/<job>/02_vet.md','the go-ahead']],proc:['Install. Start it on your Mac (localhost). Screenshot every page.'],out:'03_preview.md',check:'Claude in Chrome: every page loads, no errors.'},
+  {n:'04_brand',t:'Swap in your look',who:'Codex',gate:'Sam',in:[['jobs/<job>/03_preview.md','what it looks like now'],['ICM/_shared/design-bible.md','your look']],proc:['Your colors and fonts. Logos: exact files only.'],out:'04_branded.md',check:'Claude in Chrome vs the design bible.'}],
+ tools:[NEWJOB,S('unpack','unzips into the job and lists what\'s inside','#!/bin/zsh\n# unpack <job> → 01_contents.md')],
+ phases:[
+ {name:'Run it',intro:'Example: the $9 "Strand" genomics dashboard template.',outro:'Downloaded code is a stranger. It got checked (02) before it got to run (03).',steps:[
+  ...open3('install-template'),
+  newJob('strand-template',F('00_input.md',{body:'# 00_input.md\nFile: strand-template.zip\nBought: buildindex.dev, $9\nLicense: personal + client projects'})),
+  runStep('01_unpack','the unpack script','strand-template',[F('01_contents.md',{body:'# 01_contents.md\nFramework: Next.js + React + Three.js\nPackages: 41\nLicense: found\nData: fictional (sample only)'})],[['script','unzipped → 01_contents.md. Tokens: 0']]),
+  next('strand-template','01_contents.md','Run step 02 — vet the packages',[F('02_vet.md',{body:'# 02_vet.md\n41 of 41 packages match their real publishers\nRuns code during install: 1 (a normal build tool) — OK\nVerdict: safe to install on your Mac'})],[['Codex','checked 41 packages against their registries'],['Codex','flagged 1 install script — normal build tool']]),
+  next('strand-template','02_vet.md','Go — run step 03 on my Mac',[F('03_preview.md',{body:'# 03_preview.md\nRunning at: localhost:3000\nPages: Sequencing, Samples, Variants, Pipeline\nScreenshots: 4'}),chk('03_preview','pass — 4 of 4 pages load, no errors','Claude in Chrome')],[['Codex','installed + started on localhost:3000'],['Claude in Chrome','opened 4 pages: pass']]),
+  next('strand-template','03_preview.md','Run step 04 — swap in my look',[F('04_branded.md',{body:'# 04_branded.md\nColors + fonts from the design bible\nLogos: exact files\nBranch: brand-kobe'}),chk('04_branded','pass — matches design bible','Claude in Chrome')],[['Codex','applied ICM/_shared/design-bible.md'],['Claude in Chrome','compared to the design bible: pass']]),
+  next('strand-template','04_branded.md','Approve the look',null,[['Sam','Approved.']])]},
+ {name:'Iterate',intro:'Next template you buy is just a new job. Same 4 steps.',outro:'Same workflow, new input. You never rebuild the process — you just feed it.',
+  steps:[
+  newJob('next-template',F('00_input.md',{body:'# 00_input.md\nFile: (your next template).zip'})),
+  {t:'See it waiting',say:'Open jobs › next-template. Only 00_input.md so far — step 01 is next.',go:'@/jobs/next-template'}]}]};
+
+/* =====================================================================
+   7. 2k.studio LOBBY — MINI 3D WORLD
+   ===================================================================== */
+const lobby={id:'studio-lobby-3d',group:'Products',title:'2k.studio Lobby — mini 3D world',makes:'one animated mini 3D world page per engineer, same style every time',on:'M3',maker:'Claude Code + Blender (via MCP)',checker:'Claude (renders vs the style board)',approve:'the first 3 worlds; after that, only fails',
+ steps:[
+  {n:'01_plan',t:'Plan the world from the studio photos',who:'Claude Code',gate:'Sam (first 3 jobs only)',in:[['jobs/<job>/00_input.md','studio photos, engineer name, theme'],['_shared/style-board/','the locked look']],proc:['Pick the theme\'s 6 props max.','Fixed camera angle and colors from the style board.'],out:'01_plan.md',check:'Claude: every choice comes from the style board.'},
+  {n:'02_scene',t:'Build the scene in Blender',who:'Claude Code + Blender',in:[['jobs/<job>/01_plan.md','the plan'],['_shared/kit/','reusable props']],proc:['Reuse props from the kit first.','Render 3 test angles.'],out:'02_scene.blend',check:'Claude: 3 test renders vs the style board.'},
+  {n:'03_export',t:'Export for the web',who:'script (Blender command line)',in:[['jobs/<job>/02_scene.blend','the scene']],proc:['Export a web 3D file.'],out:'03_world.glb',check:'script: under 8 MB.'},
+  {n:'04_page',t:'Put the world on the Lobby page',who:'Claude Code',gate:'Sam',in:[['jobs/<job>/03_world.glb','the world'],['_shared/lobby-page-starter/','the page every Lobby uses']],proc:['World on top. One big button: "Send your beats".'],out:'04_lobby.html',check:'Claude in Chrome: phone + desktop, button works.'}],
+ shared:[D('style-board',{l:'the LOCKED look every world shares: palette, camera, light, scale',k:'Pictures and rules that define the look.',w:'Inputs change per client. This never does. That\'s why every world looks like it came from the same studio.',d:'Change only if you want every future world to change.'},[F('palette.png',{body:'(palette)'}),F('camera.md',{body:'# camera.md\n45° from above, tilt-shift look, slow spin'})]),D('kit',{l:'reusable 3D props: rink, street block, race track, mic, console'},[F('rink.blend',{body:''}),F('street-block.blend',{body:''}),F('race-track.blend',{body:''})]),D('lobby-page-starter',{l:'the page every Lobby uses'},[F('index.html',{body:code('<div id="world"></div>\n<a class="big">Send your beats</a>')})])],
+ tools:[NEWJOB,S('export-glb','runs Blender with no window and exports a web 3D file','#!/bin/zsh\n# export-glb <job> → 03_world.glb')],
+ phases:[
+ {name:'Run it',intro:'An engineer bought the LOBBY feature. Their artists will land on a tiny 3D version of the studio and drop beats before the session.',outro:'Same factory (style board + kit + starter), new inputs (photos + theme). That\'s how every world looks related.',steps:[
+  ...open3('studio-lobby-3d'),
+  hov('@/_shared/style-board','The style that never changes','Open _shared and hover style-board. This is what keeps 100 different worlds looking like one brand.'),
+  newJob('eng-mike',F('00_input.md',{body:'# 00_input.md\nEngineer: Mike (sample)\nTheme: hockey rink\nStudio photos: 6\nArtists will upload beats here'})),
+  runStep('01_plan','Claude Code','eng-mike',[F('01_plan.md',{body:'# 01_plan.md\nTheme: hockey rink (from kit)\nProps (6): rink, mic stand, console, couch, neon sign "MIKE", zamboni\nCamera + colors: from style board'})],[['Claude Code','read style-board + 00_input.md'],['Claude Code','wrote 01_plan.md']]),
+  next('eng-mike','01_plan.md','Approve the plan — run steps 02 and 03',[F('02_scene.blend',{body:'(Blender scene)'}),chk('02_scene','pass — 3 test renders match the style board','Claude'),F('03_world.glb',{body:'(web 3D file, 5.1 MB)'})],[['Claude Code','Blender: placed rink.blend from the kit + 5 props'],['Blender','rendered 3 test angles'],['Claude','compared renders to style board: pass'],['script','export-glb → 5.1 MB. pass']]),
+  next('eng-mike','03_world.glb','Run step 04 — build the Lobby page',[F('04_lobby.html',{body:code('<div id="world"><!-- hockey rink, slow spin --></div>\n<a class="big">Send your beats</a>')}),chk('04_lobby','pass — phone + desktop OK, upload works','Claude in Chrome')],[['Claude Code','dropped 03_world.glb into the lobby starter'],['Claude in Chrome','checked phone + desktop: pass']]),
+  next('eng-mike','04_lobby.html','Approve — Lobby goes live',null,[['Sam','Approved.']])]},
+ {name:'Iterate',intro:'You love it. Now every Lobby buyer gets one. Dozens of worlds — same style, different inputs.',outro:'After 3 clean worlds in a row where you changed nothing, your OK on step 01 moved to the checker. That\'s when a workflow earns "automatic".',
+  setup:{add:[['@/jobs',F('lobby-orders.csv',{l:'this week\'s Lobby buyers (one row = one world)',body:'| engineer | theme |\n| Nia | street block |\n| Oz | race track |\n| … 4 more | |'})]]},
+  steps:[
+  {t:'Make 6 jobs from the orders',say:'Open _tools › new-job and press the button.',act:'@/_tools/new-job',btn:'Run new-job for all 6 rows in lobby-orders.csv',log:[['script','made 6 job folders. Tokens: 0']],add:[['@/jobs',['eng-nia','eng-oz','eng-pia','eng-quan','eng-rae','eng-sol'].map(n=>D(n,{},[F('00_input.md',{body:`# 00_input.md — ${n} (sample)`})]))]]},
+  {t:'Let the checker take over step 01',say:'Open AGENTS.md. 3 clean worlds in a row with zero edits from you = you can hand off this approval.',act:'@/AGENTS.md',btn:'Move step 01\'s OK from me to the checker',log:[['Claude','updated AGENTS.md: "Sam approves" → only step 04 and any FAIL']],edit:[['@/AGENTS.md',{body:'# AGENTS.md — 2k.studio Lobby\nSam approves: step 04 only, plus any FAIL\n(step 01 is now checker-only — earned after 3 clean runs)\n(rest unchanged)'}]]},
+  {t:'Run all 6 overnight',say:'Open steps › 02_scene › CONTEXT.md and press the button.',act:'@/steps/02_scene/CONTEXT.md',btn:'Run steps 01–04 for all 6 on the M3 tonight',log:[['Claude Code','6 worlds planned, built, exported'],['Claude','6 of 6 renders match the style board'],['script','6 pages waiting for your final OK']],add:[['@/jobs/eng-oz',[F('01_plan.md',{body:'# 01_plan.md\nTheme: race track'}),F('03_world.glb',{body:''}),F('04_lobby.html',{body:''}),chk('04_lobby','pass','Claude in Chrome')]]]}]}]};
+
+/* =====================================================================
+   8. LECTURE VIDEO → DESIGNED REPORT
+   ===================================================================== */
+const lecture={id:'lecture-to-report',group:'Intel',title:'Lecture video → designed report',makes:'a report in your house style from one lecture video',on:'Claude in Chrome (any computer)',maker:'Claude (with the TranscriptDock connector)',checker:'Grok (checks every claim against the transcript)',approve:'the finished report',
+ rules:['Every claim in the report needs a timestamp from the transcript.'],
+ steps:[
+  {n:'01_transcript',t:'Get the transcript',who:'Claude (TranscriptDock)',in:[['jobs/<job>/00_input.md','the video link']],proc:['YouTube/TikTok: captions mode. Instagram: transcribe mode (paid plan).'],out:'01_transcript.txt',check:'script: not empty, has timestamps.'},
+  {n:'02_outline',t:'Outline it — every claim with a timestamp',who:'Claude',in:[['jobs/<job>/01_transcript.txt','what was said'],['_shared/report-style.md','your report shape']],proc:['Sections in report-style order.','Each claim gets its timestamp.'],out:'02_outline.md',check:'Claude: every section has at least one timestamp.'},
+  {n:'03_claims',t:'Check every claim against the transcript',who:'Grok',in:[['jobs/<job>/02_outline.md','the claims'],['jobs/<job>/01_transcript.txt','the source']],proc:['For each claim: found at that timestamp? yes/no.'],out:'03_claims-check.md',check:'Any "no" = fail.'},
+  {n:'04_report',t:'Write the report in house style',who:'Claude',gate:'Sam',in:[['jobs/<job>/02_outline.md','the checked outline'],['_shared/report-style.md','the shape'],['steps/04_report/references/gold-report.md','your ONE best report']],proc:['Match the gold report\'s layout exactly.','Publish as a Doc next to the others.'],out:'04_report.md',check:'Sam reads it.',refs:[F('gold-report.md',{l:'your ONE best report — the layout to copy (chosen by you, not the agent)',body:'# (your best report)\nTitle · one-line takeaway · 3 key ideas · glossary · sources with timestamps'})]}],
+ shared:[F('report-style.md',{l:'the shape every report follows',body:'# report-style.md\n1. Title + one-line takeaway\n2. Three key ideas (plain English)\n3. Glossary\n4. Sources with timestamps'})],
+ tools:[NEWJOB],
+ phases:[
+ {name:'Run it',intro:'Example: a lecture on quantum computing and cryptography.',outro:'Two different agents: one writes, one checks against the source. That\'s how you catch an agent "remembering" things the lecture never said.',steps:[
+  ...open3('lecture-to-report'),
+  newJob('quantum-crypto',F('00_input.md',{body:'# 00_input.md\nVideo: (lecture link — YouTube or Instagram)\nTopic: quantum computing + cryptography\nReport goes to: Docs, next to the other Intel reports'})),
+  runStep('01_transcript','Claude','quantum-crypto',[F('01_transcript.txt',{body:'[00:00:12] Today: why quantum computers threaten today\'s encryption…'}),chk('01_transcript','pass — 54 min, timestamps present','script')],[['TranscriptDock','get_video_transcript → 54 minutes of text'],['script','check: not empty, timestamps found. pass']]),
+  next('quantum-crypto','01_transcript.txt','Run step 02 — outline with timestamps',[F('02_outline.md',{body:'# 02_outline.md\n## Key idea 1 — today\'s locks rely on hard math [00:04:10]\n## Key idea 2 — a big enough quantum computer breaks some of them [00:17:45]\n## Key idea 3 — new "post-quantum" locks [00:38:02]'})],[['Claude','read transcript + report-style.md → 3 ideas, 11 claims']]),
+  next('quantum-crypto','02_outline.md','Run step 03 — check every claim',[F('03_claims-check.md',{body:'# 03_claims-check.md\n11 of 11 claims found at their timestamps\npass'}),chk('03_claims-check','pass — 11/11','Grok')],[['Grok','checked 11 claims against the transcript: 11 found'],['Grok','pass']]),
+  next('quantum-crypto','03_claims-check.md','Run step 04 — write the report',[F('04_report.md',{body:'# Quantum vs your passwords\nOne line: some of today\'s encryption has an expiry date.\n## 3 key ideas …\n## Glossary …\n## Sources (timestamps) …'})],[['Claude','matched the layout of references/gold-report.md'],['Claude','published as a Doc next to the other Intel reports']]),
+  next('quantum-crypto','04_report.md','Approve the report',null,[['Sam','Approved.']])]},
+ {name:'Iterate',intro:'A 10-lecture series. Same style, so all 10 reports match each other and your existing ones.',outro:'The gold report + report-style.md are why report #10 matches report #1.',
+  steps:[
+  {t:'Make a job per lecture',say:'Open _tools › new-job and press the button.',act:'@/_tools/new-job',btn:'Make 10 jobs from the playlist',log:[['TranscriptDock','list_playlist_videos → 10 videos'],['script','made 10 job folders, one link each']],add:[['@/jobs',[1,2,3,4,5,6,7,8,9,10].map(i=>D('lecture-'+String(i).padStart(2,'0'),{},[F('00_input.md',{body:`# 00_input.md — lecture ${i}`})]))]]},
+  hov('@/steps/04_report/references/gold-report.md','Why they\'ll all match','Open steps › 04_report › references and hover gold-report.md. One gold example YOU chose — not 10 old outputs.')]}]};
+
+/* =====================================================================
+   9. AGENT SHOPPING
+   ===================================================================== */
+const shopping={id:'agent-shopping',group:'Life',title:'Agent shopping (it builds the cart, you pay)',makes:'a full cart in YOUR signed-in Chrome, stopped before checkout',on:'M3 (your Chrome, signed in)',maker:'Codex (computer use on the M3)',checker:'Claude (models, prices, store)',approve:'paying — always and only you',
+ rules:['Stop at the cart. Never check out, never pay.'],
+ steps:[
+  {n:'01_need',t:'Say what you\'re fixing',who:'Claude',in:[['jobs/<job>/00_input.md','the problem, photos, measurements']],proc:['Turn the problem into a parts list with sizes.'],out:'01_need.md',check:'Claude: every part has a size.'},
+  {n:'02_list',t:'Find exact products at one store',who:'Claude in Chrome',in:[['jobs/<job>/01_need.md','parts list']],proc:['Model numbers, links, prices, store, subtotal.'],out:'02_cart-list.md',check:'Claude: every model number exists at that store.'},
+  {n:'03_cart',t:'Build the cart in YOUR Chrome',who:'Codex (M3)',in:[['jobs/<job>/02_cart-list.md','exact items']],proc:['Use your signed-in Chrome on the M3.','Add each item. Stop at the cart.'],out:'03_cart-ready.md',check:'Claude: cart subtotal matches the list.'},
+  {n:'04_pay',t:'You pay',who:'Sam only',gate:'Sam',in:[['jobs/<job>/03_cart-ready.md','the cart']],proc:['Check the cart. Pay yourself.'],out:'04_receipt.md',check:'Human only. Forever.'}],
+ tools:[NEWJOB],
+ phases:[
+ {name:'Run it',intro:'Example from your shelf job: one board, four brackets, two screw kits.',outro:'The agent did all the searching and clicking. You did the one thing an agent should never do: pay.',steps:[
+  ...open3('agent-shopping'),
+  newJob('wall-shelf',F('00_input.md',{body:'# 00_input.md\nFixing: two shelves on the wall\nHave: saw, stud finder\nStore: Home Depot — Woodhaven Blvd/Queens'})),
+  runStep('01_need','Claude','wall-shelf',[F('01_need.md',{body:'# 01_need.md\n1 white shelf board, 48 in, cut into two 24 in shelves\n4 brackets (2 per shelf, into studs)\nScrews for the brackets'})],[['Claude','turned the problem into 3 parts with sizes']]),
+  next('wall-shelf','01_need.md','Run step 02 — find exact products',[F('02_cart-list.md',{body:'# 02_cart-list.md (Woodhaven Blvd/Queens)\n| qty | item | model | price |\n| 1 | Veranda white melamine shelf 11.75 x 48 in | 1605504 | $15.22 |\n| 4 | Everbilt 10-1/4 in white steel bracket | EH-WSTHDUS-364 | $21.92 |\n| 2 | Everbilt bracket screw kit 12-pack | 14844 | $9.96 |\nSubtotal: $47.10'}),chk('02_cart-list','pass — 3 of 3 model numbers at this store','Claude')],[['Claude in Chrome','found 3 exact products at Woodhaven Blvd/Queens'],['Claude','checked model numbers + prices: pass']]),
+  next('wall-shelf','02_cart-list.md','Run step 03 — build the cart in my Chrome',[F('03_cart-ready.md',{body:'# 03_cart-ready.md\nCart: 7 items, $47.10, store pickup\nWhere: YOUR signed-in Chrome on the M3\nStopped before checkout.'}),chk('03_cart-ready','pass — subtotal $47.10 matches','Claude')],[['Codex','opened your Chrome on the M3 (signed in)'],['Codex','added 7 items. Stopped at cart.'],['Claude','subtotal matches: pass']]),
+  look('@/jobs/wall-shelf/03_cart-ready.md','Check the cart','Open 03_cart-ready.md. It\'s in YOUR Chrome. Paying is you, every time.')]},
+ {name:'Improve',intro:'The first time, the agent built the cart in ITS own browser and you couldn\'t get it. Start from a better place.',outro:'The fix was one line in AGENTS.md — the place every agent reads first.',
+  steps:[
+  {t:'Write the rule once',say:'Open AGENTS.md and press the button.',act:'@/AGENTS.md',btn:'Add rule: carts only in Sam\'s signed-in Chrome on the M3',log:[['Claude','added 1 line to AGENTS.md']],edit:[['@/AGENTS.md',{body:'# AGENTS.md — Agent shopping\n## NEW RULE\n- Build carts ONLY in Sam\'s signed-in Chrome on the M3. Never in an agent\'s own browser.\n- Stop at the cart. Never pay.\n(rest unchanged)'}]]},
+  note('What never gets automated','Paying, sending money, and anything you can\'t undo stay human. No number of clean runs changes that.')]}]};
+
+/* =====================================================================
+   10. PROJECT STRAND (KOBE INTEL EXPERIMENT 001)
+   ===================================================================== */
+const strand={id:'project-strand',group:'Intel',title:'Project Strand (Kobe Intel experiment 001)',makes:'one scored, observable research run on public genetics records (research only)',on:'cloud + M3',maker:'Claude Code (builds) + Jev (reads evidence)',checker:'script benchmark + Grok (second opinion)',approve:'anything published; real scientists before any claim',
+ rules:['Research only. No patient data. Never present results as medical advice.','Claude Code may never read _shared/heldout/.'],
+ steps:[
+  {n:'01_pull',t:'Pull public records',who:'script (_tools/pull-clinvar)',in:[['jobs/<job>/00_input.md','which slice of records']],proc:['Download the slice from ClinVar (public, free).'],out:'01_records.csv',check:'script: row count matches the request.'},
+  {n:'02_baseline',t:'Find where labs disagree — no AI',who:'script (_tools/conflicts)',in:[['jobs/<job>/01_records.csv','records']],proc:['List variants where two labs gave different answers.'],out:'02_conflicts.csv',check:'script: exact comparison, no judgment.'},
+  {n:'03_extract',t:'Read the evidence text',who:'Jev (mini model)',in:[['jobs/<job>/02_conflicts.csv','the disagreements']],proc:['For each: what evidence does each lab cite?'],out:'03_evidence.csv',check:'Grok spot-checks 20 rows.'},
+  {n:'04_score',t:'Score against the locked test set',who:'script (_tools/score)',in:[['jobs/<job>/03_evidence.csv','Jev\'s answers'],['_shared/heldout/','answers Claude never sees']],proc:['Compare Jev\'s answers to the held-out answers. Count right/wrong.'],out:'04_score.md',check:'script.'},
+  {n:'05_publish',t:'Update the public dashboard',who:'Claude Code',gate:'Sam',in:[['jobs/<job>/04_score.md','this run\'s score']],proc:['Add the run to kobestar.com/intel/science with its score and cost.','Label: research only.'],out:'05_published.md',check:'Sam.'}],
+ shared:[D('heldout',{l:'LOCKED test answers — Claude Code may never read this',k:'The answer key, kept secret from the agent that builds the system.',w:'If the builder could see the answers, it would grade its own homework and the score would lie.',d:'Never move it, never share it with Claude Code.'},[F('answers.csv',{body:'(locked)'})])],
+ tools:[NEWJOB,S('pull-clinvar','downloads public ClinVar records — no AI','#!/bin/zsh\n# pull-clinvar <job> → 01_records.csv'),S('conflicts','lists variants where labs disagree — exact comparison, no AI','#!/bin/zsh\n# conflicts <job> → 02_conflicts.csv'),S('score','compares answers to the locked test set','#!/bin/zsh\n# score <job> → 04_score.md')],
+ phases:[
+ {name:'Run it',intro:'Experiment 001: can a cheap mini model + good folders get better at organizing public genetics evidence, run after run?',outro:'Scripts did everything exact. The mini model only did the reading. A locked answer key keeps the score honest.',steps:[
+  ...open3('project-strand'),
+  hov('@/_shared/heldout','The locked answer key','Open _shared and hover heldout. This is what keeps the experiment honest.'),
+  newJob('run-v0.1',F('00_input.md',{body:'# 00_input.md\nSlice: 500 records with conflicting lab answers\nModel: Jev\nGoal: baseline score'})),
+  runStep('01_pull','the pull script','run-v0.1',[F('01_records.csv',{body:'(500 public records)'}),chk('01_records','pass — 500 rows','script')],[['script','pull-clinvar → 500 rows. Tokens: 0']]),
+  next('run-v0.1','01_records.csv','Run steps 02–04',[F('02_conflicts.csv',{body:'(212 disagreements)'}),F('03_evidence.csv',{body:'(Jev\'s reading of 212 rows)'}),F('04_score.md',{body:'# 04_score.md\nRun v0.1 — Jev + folders: 61% right on the locked test set\nCost: $0.84\nNext run must beat 61%.'})],[['script','conflicts → 212 rows (exact, no AI)'],['Jev','read evidence for 212 rows'],['Grok','spot-checked 20 rows: 17 agree'],['script','score vs heldout: 61%']]),
+  look('@/jobs/run-v0.1/04_score.md','Read the score','Open 04_score.md. This number is the whole point: every future run has to beat it.')]},
+ {name:'Improve',intro:'Improving here means: change ONE rule, run again, see if the score goes up. Never let the builder see the answers.',outro:'Score went up and the answer key stayed locked. That\'s the difference between real improvement and grading your own homework.',
+  steps:[
+  {t:'Change one rule',say:'Open steps › 03_extract › CONTEXT.md and press the button.',act:'@/steps/03_extract/CONTEXT.md',btn:'Add rule: quote the exact evidence sentence for each lab',log:[['Claude Code','added 1 line to steps/03_extract/CONTEXT.md']],edit:[['@/steps/03_extract/CONTEXT.md',{body:'# 03_extract\n## NEW RULE\n- Quote the exact sentence each lab used as evidence.\n(rest unchanged)'}]]},
+  newJob('run-v0.2',F('00_input.md',{body:'# 00_input.md\nSame slice as v0.1. One rule changed (03_extract).'})),
+  next('run-v0.2','00_input.md','Run steps 01–04 again',[F('04_score.md',{body:'# 04_score.md\nRun v0.2: 69% (was 61%)\nOne rule changed. Answer key never seen by Claude Code.'})],[['script','same 500 rows'],['Jev','read evidence with the new rule'],['script','score: 69% (+8)']])]}]};
+
+/* =====================================================================
+   11. ROT DEMO
+   ===================================================================== */
+const rot={id:'rot-demo',folder:'one-pager-rotted',group:'Learn',title:'Rot: what a rotten workflow looks like (and the fix)',makes:'nothing — this one shows what goes wrong',on:'(any)',maker:'—',checker:'script (_tools/walk-test)',approve:'the cleanup',
+ build(){const R=(n,o)=>F(n,o);return D('one-pager-rotted',{role:'wf',wf:'rot-demo'},[
+  R('AGENTS.md',{l:'ROT: 240 lines — this was supposed to be a short rule list',k:'The rules file grew to 240 lines. Agents skim long files and miss rules.',w:'Every "just add a note" landed here. A routing file should only point to places, not hold everything.',d:'Shrink it back to the short rules. Move details to the step that needs them.',body:'# AGENTS.md (240 lines)\n…\nline 88: price is $250\n…\nline 201: remember Ace likes blue\n…'}),
+  R('CONTEXT.md',{body:'# CONTEXT.md\nsteps 01–05 (but only 3 exist)'}),
+  R('PROMPT_FINAL_v3.md',{l:'ROT: a second copy of the rules — and it disagrees ($200 vs $250)',k:'Someone pasted the rules into another file "to be safe". Now two files disagree about the price.',w:'Two homes for one fact = they drift apart. The agent picks one at random.',d:'Move it to _archive. Keep prices only in _shared/pricing.md.',body:'# PROMPT_FINAL_v3.md\nprice: $200\n(copy of AGENTS.md from March)'}),
+  R('notes-from-claude.md',{l:'ROT: a 900-line memory dump an agent left behind',k:'An agent "saved its thoughts" here. Nobody reads it, but every agent loads it.',w:'Junk in the folder = junk in the agent\'s head.',d:'Archive it.',body:'# notes-from-claude.md (900 lines)\nI think the user may want…'}),
+  R('_index.md',{l:'ROT: hand-edited list of files — out of date',k:'A list of what\'s in the folder. Someone edited it by hand and forgot to update it.',w:'Lists should be rebuilt by a script, never typed. Typed lists go stale.',d:'Delete it; let _tools/index rebuild it.',body:'# _index.md (edited by hand, Oct)\n- steps 01–05\n- design-bible-v1.md'}),
+  D('steps',{role:'steps'},[D('01_brief',{},[R('CONTEXT.md',{l:'ROT: 312-line job card (limit is ~80)',k:'This step\'s job card kept growing until it was a novel.',w:'Long job cards make the agent miss the important lines.',d:'Split it or cut it back to inputs, process, output, check.',body:'# 01_brief (312 lines)'}),D('references',{},[R('march-client-site.html',{l:'ROT: an OLD client\'s finished site used as an "example"',k:'A real past output, left here as a reference.',w:'Agents copy references — including March\'s mistakes and March\'s client name.',d:'Archive it. Replace with a one-line RULE you wrote.',body:code('<h1>ACE — "Night Shift"</h1> <!-- old client, old mistakes -->')}),R('design-bible-v1.md',{l:'ROT: points to a file that no longer exists',k:'A link to an old design bible that was deleted.',w:'Dead links make agents guess.',d:'Point to ICM/_shared/design-bible.md instead.',body:'see ../../_shared/design-bible-v1.md (missing)'})])]),D('02_build',{},[R('CONTEXT.md',{body:'# 02_build'})])]),
+  D('_shared',{role:'wfShared'},[R('pricing.md',{body:'# pricing.md\nOne-pager: $200'})]),
+  D('_tools',{role:'tools'},[S('walk-test','checks the folder for rot: long files, copies, dead links, stale lists','#!/bin/zsh\n# walk-test\n# - routing files hold no content\n# - no fact lives in two places\n# - every link resolves\n# - job cards under ~80 lines'),S('index','rebuilds _index.md from what is really there','#!/bin/zsh\n# index → _index.md')]),
+  D('jobs',{role:'jobs',l:'ROT: 41 old jobs never closed or archived'},Array.from({length:6},(_,i)=>D('client-'+(i+1),{},[F('00_input.md',{body:'(old)'})])))])},
+ steps:[],
+ phases:[
+ {name:'Spot the rot',intro:'Rot = a workflow folder slowly filling with stuff that misleads the agent. Nobody breaks it on purpose. It rots one "quick note" at a time.',outro:'The folder got smaller and the walk test passes. Nothing was deleted — just moved out of the agent\'s sight.',steps:[
+  {t:'Open the rotted workflow',say:'Click ICM, then double-click one-pager-rotted.',go:'@'},
+  note('What rot is','"Rot" isn\'t an official ICM word — it\'s the name for what the ICM rules prevent: copies that disagree, old outputs used as examples, files that keep growing, dead links, and lists typed by hand.'),
+  hov('@/AGENTS.md','Rot sign 1: the rules file grew','Hover AGENTS.md. 240 lines.'),
+  hov('@/PROMPT_FINAL_v3.md','Rot sign 2: two copies disagree','Hover PROMPT_FINAL_v3.md. Two prices, two files.'),
+  hov('@/steps/01_brief/references/march-client-site.html','Rot sign 3: old work used as an example','Go to steps › 01_brief › references. Hover march-client-site.html.'),
+  hov('@/_index.md','Rot sign 4: a list typed by hand','Go back to one-pager-rotted. Hover _index.md.'),
+  {t:'Run the walk test',say:'Open _tools › walk-test and press the button. It finds rot automatically.',act:'@/_tools/walk-test',btn:'Run the walk test',log:[['script','AGENTS.md: 240 lines (routing file holds content) — FAIL'],['script','price found in 2 files, values differ — FAIL'],['script','01_brief/CONTEXT.md: 312 lines — FAIL'],['script','references/ contains a past output — FAIL'],['script','design-bible-v1.md: dead link — FAIL'],['script','_index.md edited by hand, stale — FAIL']],add:[['@',F('walk-test-report.md',{body:'# walk-test-report.md\nfail — 6 problems\n1. AGENTS.md 240 lines\n2. price in 2 places ($200 / $250)\n3. 01_brief card 312 lines\n4. old output in references\n5. dead link\n6. stale hand-made index'})]]},
+  {t:'Clean it up',say:'Open walk-test-report.md and press the button.',act:'@/walk-test-report.md',btn:'Fix it: archive the junk, one home per fact, shrink the files',log:[['script','made _archive/'],['script','moved PROMPT_FINAL_v3.md, notes-from-claude.md, march-client-site.html → _archive/'],['Claude','AGENTS.md 240 → 18 lines (details moved to the steps that need them)'],['Claude','01_brief card 312 → 46 lines'],['script','deleted the dead link; index rebuilt by _tools/index']],add:[['@',D('_archive')]],mv:[['@/PROMPT_FINAL_v3.md','@/_archive'],['@/notes-from-claude.md','@/_archive'],['@/steps/01_brief/references/march-client-site.html','@/_archive']],edit:[['@/AGENTS.md',{l:'fixed: 18 lines',k:'Short again.',w:'',d:'Keep it this way.',body:'# AGENTS.md (18 lines)\nprices: see _shared/pricing.md'}],['@/steps/01_brief/CONTEXT.md',{l:'fixed: 46 lines',k:'Short again.',w:'',d:'',body:'# 01_brief (46 lines)'}],['@/_index.md',{l:'rebuilt by script — always true',k:'Made by _tools/index from what\'s really there.',w:'',d:'Never edit by hand.',body:'# _index.md (generated)'}]],rm:['@/steps/01_brief/references/design-bible-v1.md']},
+  {t:'Run the walk test again',say:'Open _tools › walk-test and press the button.',act:'@/_tools/walk-test',btn:'Run the walk test again',log:[['script','all checks pass']],add:[['@',F('walk-test-report.md',{body:'# walk-test-report.md\npass — 0 problems'})]]}]}]};
+
+/* =====================================================================
+   LESSONS (Desktop › Lessons)
+   ===================================================================== */
+const LESSONS=[
+ F('1 When do I use ICM.md',{body:`# When do I use ICM?\nNot for everything. Climb a ladder — only go up when the step below is repeating.\n- Rung 1 — Chat: a one-off question. No folder.\n- Rung 2 — Saved prompt or skill: you do it a few times, it fits in one message.\n- Rung 3 — ICM folder: it has steps, it repeats, and you want one input → one output per step.\n- Rung 4 — Printed software: a step that is the same every time becomes a script.\nDon't build a folder for something you'll do once or twice. That's scaffolding, not a system.\nNot ICM: live back-and-forth between many agents at once, or many users at the same time. That needs real app code.`}),
+ F('2 Agent or printed software.md',{body:`# Agent or printed software?\nAsk one question about each step: "Same input → same output, every time?"\n- YES → printed software (a script in _tools/). Free, instant, never "creative".\n  Examples: copy a folder, cut video at timestamps, upload, test an API key, count files.\n- NO, it needs judgment → agent. Picking moments, writing, checking meaning.\nA skill is instructions FOR an agent. Printed software replaces the agent for that step.\nSign it's time to trade: the agent's check passes every time and you never edit its output.`}),
+ F('3 When a checker can replace me.md',{body:`# When can a checker agent replace my approval?\nAll four must be true for that ONE step:\n1. One input, one output, and the check is a clear yes/no.\n2. 3–5 runs in a row passed and you changed nothing by hand.\n3. A mistake is cheap to undo.\n4. Nothing leaves the building (no client, no public post, no money).\nThen: move your OK to the checker in AGENTS.md. You only see FAILs.\nNEVER automated: paying, sending money, messaging clients, publishing, deleting.\nWhere improvement goes wrong: if "improving" makes the folder BIGGER every time, it's rotting. Good improvements make it smaller — fewer steps, shorter rules.`}),
+ F('4 What rot is.md',{body:`# What is rot?\nThe folder slowly fills with things that mislead the agent:\n- Copies of the same rule that start to disagree\n- Old outputs used as examples (agents copy the old mistakes)\n- Rules files that grow to hundreds of lines\n- Links to files that no longer exist\n- Lists typed by hand that are now wrong\nFix: archive (never delete), one home per fact, keep job cards under ~80 lines, let scripts rebuild lists, run a walk test now and then.\nPractice it: pick "Rot" in the left panel.`}),
+ F('5 Why AGENTS.md keeps its name.md',{body:`# Why AGENTS.md and CONTEXT.md keep their names\nAgent apps look for a file named exactly AGENTS.md and read it on their own. Rename it and the agent never sees your rules.\nCONTEXT.md is the name ICM tools expect in every folder.\nSo: the REAL file name stays. This sandbox shows a long plain-English label next to it — and on kobestar.com you can label things however you like.\nOn disk:\n- AGENTS.md (short rules for every agent in this workflow)\n- CONTEXT.md (the map / the job card)`}),
+ F('6 Ten more workflows to build.md',{body:`# 10 more workflows (not simulated yet)\n1. Client edit request → change → re-publish ($60/hr)\n2. Rant → sorted ideas → tasks for agents\n3. Booking → artist uploads beats → session prep sheet\n4. Product idea → cheap domain (.lol/.wtf) → test page → ad → result\n5. Tampermonkey script → real Chrome extension\n6. Cover art: one design → many sizes and variants\n7. Stream → blog post on 2k.design\n8. Prospect research before a pitch\n9. Session → invoice → follow-up\n10. Monthly tool audit: what each subscription cost vs what it earned`}),
+ F('7 Build-box (later).md',{body:`# Build-box (later)\nToday this sandbox is a simulation. Nothing runs.\nLater, the same page could become a real "build-box": the Finder window shows real folders (in the cloud, so your Macs can be off), and the agent sidebar can be any model you choose — Claude in Chrome, ChatGPT, or a Sider-style app with DeepSeek.\nThe folders stay the same either way. That's the point of ICM: the structure is the system, not the agent.`})];
+
+const SIMS=[onepager,shorts,shots,apikey,stems,template,lobby,lecture,shopping,strand,rot];
+const ICM_AGENTS=`# AGENTS.md — ICM front door\nRead me first. Then stop reading here.\n1. You work inside ONE workflow folder — the one you were pointed at.\n2. That folder has its own AGENTS.md. Follow it.\n3. Never write outside that folder.\n4. Never put keys or passwords in any file. _shared/tools.md says where they live.\nThe list of workflows: CONTEXT.md`;
+function icmMap(){return `# CONTEXT.md — every workflow\n| Folder | Makes |\n${SIMS.map(s=>`| ${s.folder||s.id} | ${s.makes} |`).join('\n')}`}
+window.ICMDATA={F,D,SIMS,LESSONS,ICM_AGENTS,icmMap,stdShared,buildWF,AGENT_COLORS};
+})();
+
+</script>
+<script>
+/* ICM Sandbox engine — fake Finder, hover explainer, step tracker. Nothing here touches a real computer. */
+(function(){
+const HOME=['Macintosh HD','Users','imac'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const eq=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+const pre=(a,b)=>a.length<=b.length&&a.every((x,i)=>x===b[i]);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const {F,D,SIMS,LESSONS,ICM_AGENTS,icmMap,stdShared,buildWF,AGENT_COLORS}=window.ICMDATA;
+
+/* ---------- icons (original drawings) ---------- */
+const FOLDER='<svg viewBox="0 0 24 20"><path d="M1.5 3.4c0-.9.7-1.6 1.6-1.6h5.6c.5 0 .9.2 1.2.6l1 1.3h10c.9 0 1.6.7 1.6 1.6v11.6c0 .9-.7 1.6-1.6 1.6H3.1c-.9 0-1.6-.7-1.6-1.6z" fill="#3f8fd8"/><path d="M1.5 6.3c0-.6.5-1.1 1.1-1.1h18.8c.6 0 1.1.5 1.1 1.1v10.6c0 .9-.7 1.6-1.6 1.6H3.1c-.9 0-1.6-.7-1.6-1.6z" fill="#64b0f2"/><path d="M1.5 6.3c0-.6.5-1.1 1.1-1.1h18.8c.6 0 1.1.5 1.1 1.1v.6H1.5z" fill="#8cc6f7"/></svg>';
+const COLORS={md:'#8e8e93',html:'#f97316',csv:'#22c55e',srt:'#eab308',txt:'#a1a1aa',blend:'#f59e0b',glb:'#a78bfa',mp4:'#ec4899',png:'#38bdf8',zip:'#94a3b8',logicx:'#9ca3af',wav:'#14b8a6',sh:'#e5e5e5'};
+function fileIcon(n){
+ const ext=(n.n.split('.').length>1?n.n.split('.').pop():'doc').toLowerCase();
+ if(n.script) return '<svg viewBox="0 0 20 24"><rect x="2" y="1" width="16" height="22" rx="2.5" fill="#2b2b30" stroke="#55555c"/><path d="M5.5 9l3 2.5-3 2.5M10 15h4.5" stroke="#4ade80" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+ const c=COLORS[ext]||'#8e8e93', chk=/\.check\.md$/.test(n.n), fail=chk&&/^#?[^\n]*fail/i.test((n.body||'').split('\n').find(l=>/pass|fail/i.test(l))||'');
+ const badge=chk?`<circle cx="15" cy="18" r="4.5" fill="${fail?'#ef4444':'#22c55e'}"/><path d="${fail?'M13.3 16.3l3.4 3.4M16.7 16.3l-3.4 3.4':'M12.8 18l1.5 1.5 2.9-3'}" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/>`:`<rect x="3.5" y="15" width="13" height="5.5" rx="1.2" fill="${c}"/><text x="10" y="19.3" font-size="4.2" text-anchor="middle" fill="#fff" font-family="Helvetica,Arial" font-weight="700">${esc(ext.slice(0,4).toUpperCase())}</text>`;
+ return `<svg viewBox="0 0 20 24"><path d="M3 1.5h9.5L17.5 6.5v15.2c0 .7-.6 1.3-1.3 1.3H3.8c-.7 0-1.3-.6-1.3-1.3V2.8c0-.7.6-1.3 1.3-1.3z" fill="#f4f4f6"/><path d="M12.5 1.5v3.7c0 .7.6 1.3 1.3 1.3h3.7" fill="#d4d4d8"/>${badge}</svg>`;
+}
+const icon=n=>n.t==='d'?FOLDER:fileIcon(n);
+const DISK='<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="2" fill="#a1a1aa"/><circle cx="18" cy="12" r="1.2" fill="#4ade80"/></svg>';
+const SI={home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',fold:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>',star:'<svg viewBox="0 0 24 24" fill="#facc15"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg>',clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',app:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>',mac:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg>',disk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="8" rx="2"/></svg>',net:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'};
+
+/* ---------- storage (light, per-viewer) ---------- */
+const KEY='kobestar-icm-sandbox-v1';
+let MEM={understood:{},pos:null};
+try{MEM=Object.assign(MEM,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{MEM.pos={sim:SIM.id,ph:S.ph,st:S.st};try{localStorage.setItem(KEY,JSON.stringify(MEM))}catch(e){}};
+
+/* ---------- tree ---------- */
+let SIM,ROOT,S={ph:0,st:0},cwd=HOME.slice(),back=[],fwd=[],sel=null,busy=false;
+const wfFolder=s=>s.folder||s.id;
+function buildHome(){
+ const ready=Object.keys(MEM.understood).filter(k=>MEM.understood[k]).map(k=>{const s=SIMS.find(x=>x.id===k);return s?F(`${s.id}.md`,{role:'readyFile',body:`# ${s.title}\nYou marked this workflow as understood.\nNext: it gets added to kobestar.com/workflows for real.`}):null}).filter(Boolean);
+ const icm=D('ICM',{role:'icm'},[F('AGENTS.md',{role:'icmAgents',body:ICM_AGENTS}),F('CONTEXT.md',{role:'icmMap',body:icmMap()}),stdShared(),...SIMS.map(s=>s.id===SIM.id?(s.build?s.build():buildWF(s)):D(wfFolder(s),{other:s.id}))]);
+ const dec=n=>D(n,{decoy:1});
+ return D('imac',{role:'home'},[D('Desktop',{},[D('Lessons',{role:'lessons'},clone(LESSONS)),D('Ready for Workflows',{role:'ready'},ready)]),D('Documents',{},['Safari Pedals','Splice','ToneEmpire','Universal Audio','Zoom'].map(dec)),dec('Downloads'),dec('Downloads_cleanup'),icm,D('Library',{decoy:1,dim:1}),dec('Movies'),dec('Music'),dec('Pictures'),D('Projects',{},[dec('Primary iMac Coding')]),dec('Public')]);
+}
+function buildRoot(){return D('Macintosh HD',{role:'disk'},[D('Applications',{decoy:1}),D('Library',{decoy:1}),D('System',{decoy:1}),D('Users',{},[D('Shared',{decoy:1}),buildHome()])])}
+function node(a){let n=ROOT;if(a[0]!==ROOT.n)return null;for(const x of a.slice(1)){n=(n.c||[]).find(c=>c.n===x);if(!n)return null}return n}
+function P(p){if(Array.isArray(p))return p;p=p.replace(/^@/,'ICM/'+wfFolder(SIM));return HOME.concat(p.split('/').filter(Boolean))}
+function apply(fx){
+ (fx.add||[]).forEach(([p,nd])=>{const d=node(P(p));if(!d)return console.warn('add: no folder',p);(Array.isArray(nd)?nd:[nd]).forEach(x=>{const nn=clone(x);nn._new=1;const i=d.c.findIndex(c=>c.n===nn.n);if(i>=0)d.c[i]=nn;else d.c.push(nn)})});
+ (fx.mv||[]).forEach(([from,to])=>{const a=P(from),par=node(a.slice(0,-1)),dst=node(P(to));if(!par||!dst)return console.warn('mv',from,to);const i=par.c.findIndex(c=>c.n===a[a.length-1]);if(i<0)return;const [n]=par.c.splice(i,1);n._new=1;dst.c.push(n)});
+ (fx.edit||[]).forEach(([p,props])=>{const n=node(P(p));if(n)Object.assign(n,props,{_new:1})});
+ (fx.rm||[]).forEach(p=>{const a=P(p),par=node(a.slice(0,-1));if(par)par.c=par.c.filter(c=>c.n!==a[a.length-1])});
+}
+function clearNew(n){delete n._new;(n.c||[]).forEach(clearNew)}
+function load(id,ph,st){
+ SIM=SIMS.find(s=>s.id===id)||SIMS[0];ph=Math.min(ph||0,SIM.phases.length-1);st=st||0;
+ ROOT=buildRoot();
+ for(let p=0;p<=ph;p++){const PH=SIM.phases[p];if(PH.setup)apply(PH.setup);const lim=p<ph?PH.steps.length:Math.min(st,PH.steps.length);for(let i=0;i<lim;i++)if(PH.steps[i].act)apply(PH.steps[i])}
+ clearNew(ROOT);S={ph,st};cwd=HOME.slice();back=[];fwd=[];sel=null;closeViewer();closeModal();$('#log').innerHTML='';
+ log('script',`Loaded: ${SIM.title}. Your Mac is fake. Click around freely.`);
+ if(SIM.phases[ph].intro&&st===0)log('Sam',SIM.phases[ph].intro);
+ save();renderAll();
+ if(st>=SIM.phases[ph].steps.length)phaseDone();
+}
+
+/* ---------- explanations (5th-grade) ---------- */
+const DECOY={l:'not part of ICM — just a normal Mac folder',k:'One of your everyday Mac folders.',w:'ICM lives in ONE place only: Macintosh HD › Users › imac › ICM. So this folder does not matter for this lesson.',d:'Nothing. Ignore it. If you got lost, click ICM in the left sidebar.'};
+const ROLE={
+ home:()=>({l:'your home folder (the house icon)',k:'Your personal folder on this Mac. Everything of yours lives inside it.',w:'ICM sits right here, one click from home, so it is never buried.',d:'Click ICM in the left sidebar to go to the one home for workflows.'}),
+ disk:()=>({l:'the whole hard drive',k:'The entire computer\'s storage.',w:'Your path bar always starts here. Every path is just “start at the drive, walk down”.',d:'Nothing. Go back to ICM.'}),
+ icm:()=>({l:'the ONE home for every workflow you run with agents',k:'This folder holds every workflow. If it is ICM, it lives here. Nowhere else.',w:'Before, work was spread over Documents, Projects and Desktop, so agents (and you) got lost. One home = one place to look.',d:'Pin it in your Finder sidebar once. Every session starts here.'}),
+ icmAgents:()=>({l:'front-door RULES every agent reads first: stay inside your one workflow folder, never save keys (hover for more)',k:'The first page any agent reads. It is tiny on purpose. It only says “go to your workflow folder and follow its rules”.',w:'Agent apps (Cursor, Codex, Grok Build) look for a file named exactly AGENTS.md and read it by themselves. That is why the real name never changes — the long name you see here is just a label.',d:'Nothing, most days. Only edit it if a rule changes for EVERY workflow.'}),
+ icmMap:()=>({l:'the MENU: every workflow folder and the one thing each one makes',k:'A list. One line per workflow.',w:'So you or an agent can pick the right folder in five seconds.',d:'When you add a new workflow, add one line here.'}),
+ shared:()=>({l:'company-wide stuff, saved ONCE: design bible, tool list, your voice',k:'Things that are true for your whole company.',w:'If the same rule lived in 10 folders, the copies would start to disagree. One copy can\'t disagree with itself.',d:'Change these on purpose only. Workflows point here; they never copy it.'}),
+ wf:n=>{const s=SIMS.find(x=>x.id===n.wf)||{};return{l:`one workflow — makes ${s.makes||'one thing'}`,k:`A workflow. Every time you run it, it makes ${s.makes||'one thing'}.`,w:'Each workflow gets its own folder, so an agent only ever sees what this job needs.',d:'Open it. When you start an agent, point it at THIS folder — not at all of ICM.'}},
+ other:n=>{const s=SIMS.find(x=>x.id===n.other)||{};return{l:`another workflow — ${s.makes||''} (practice it from the left panel)`,k:'A different workflow folder.',w:'Every workflow lives side by side in ICM, each in its own folder.',d:`To practice it, pick “${s.title||n.n}” in the left panel.`}},
+ wfAgents:()=>({l:'RULES for every agent in this whole workflow: who makes, who checks, what nobody may do (hover for more)',k:'The rule page for this workflow: who does the work, who checks it, what you must approve, and the few things that are off-limits.',w:'Your agent app reads this by itself the moment you point it at this folder. Keep it short so the agent actually follows it.',d:'Read it once. If an agent breaks the same rule twice, add ONE line here.'}),
+ wfMap:()=>({l:'the MAP: every step of this workflow in order — what goes in, what comes out',k:'A numbered list of the steps. Step 01 makes a file. Step 02 uses that file. And so on.',w:'The agent reads this to know which step comes next. You read it to see the whole job at a glance.',d:'Open it once to see the whole job. You rarely change it.'}),
+ steps:()=>({l:'the INSTRUCTIONS for each step — the same for every client, every run',k:'One folder per step. Each holds that step\'s job card.',w:'Instructions live here. Results live in jobs/. Keeping them apart is what stops folders from getting messy.',d:'Open a step to read its job card.'}),
+ step:n=>({l:`${n.st.t} — done by ${n.st.who}`,k:`Step ${n.n.slice(0,2)}: ${n.st.t}.`,w:'The number is the order. 01 always runs before 02.',d:'Open it and read its CONTEXT.md (the job card).'}),
+ contract:n=>({l:`this step's JOB CARD: what it reads, what it does, the ONE file it makes, how it's checked`,k:`The job card for step ${n.st.n.slice(0,2)}. In: ${n.st.in.map(x=>x[0].split('/').pop()).join(', ')}. Out: ${n.st.out}.`,w:'The agent reads ONLY this card plus the files it names. Less to read = fewer mistakes.',d:n.st.gate?`You run this step by telling ${n.st.who}. Then YOU approve the result (${n.st.gate}).`:`You run this step by telling ${n.st.who}. The checker approves it, not you.`}),
+ refs:()=>({l:'helpers for THIS step only: your rules and best examples (never old client work)',k:'Things this one step looks at for help.',w:'Agents copy what they see. Give them rules you wrote, not last month\'s messy output.',d:'When you keep fixing the same thing by hand, write it here as a rule.'}),
+ wfShared:()=>({l:'this workflow\'s FACTORY: starters and rules that stay the same every run',k:'The stuff every run of this workflow reuses: templates, styles, prices.',w:'Same factory every time = results that look the same every time.',d:'Change it only when you want EVERY future run to change.'}),
+ tools:()=>({l:'PRINTED SOFTWARE: scripts that do exact, boring work — zero AI, zero tokens',k:'Little programs. Same input in, same result out, every time, for free.',w:'Copying files, cutting video, uploading and checking links don\'t need a brain. A script never gets tired or “creative”.',d:'Run them, or let the agent run them. Don\'t edit them unless one is broken.'}),
+ script:n=>({l:'script — '+(n.l||'printed software, no AI'),k:'A small program. It does exactly one boring job.',w:'This part never changes from run to run, so an agent would just be burning tokens to do it.',d:'Double-click to see what it does. You (or the agent) run it; it never “thinks”.'}),
+ jobs:()=>({l:'one folder per RUN (per client, per stream, per order) — results land here',k:'Every time you run this workflow, it gets a fresh folder in here.',w:'Each run\'s files stay separate, so two clients never get mixed up.',d:'Open the job you are working on.'}),
+ job:()=>({l:'one run — its files are numbered in the order they were made',k:'Everything made for this one run. 00 is what came in. Each next number is one step\'s result.',w:'Read the files top to bottom and you see the whole story of the run.',d:'Look at the highest number. That is where the run is right now.'}),
+ archive:()=>({l:'old stuff moved out of the way — never deleted',k:'A storage closet.',w:'Agents read whatever is in front of them. Old stuff left out in the open gets copied, mistakes and all.',d:'Move things here instead of deleting them. Agents are told never to read it.'}),
+ lessons:()=>({l:'short lessons (not part of ICM — just for you)',k:'Plain-English lessons about how all this works.',w:'Read one when a step in the left panel points you to it.',d:'Double-click to open. Hover a lesson to peek.'}),
+ lesson:()=>({l:'lesson — open it',k:'A short lesson.',w:'',d:'Double-click to read it.'}),
+ ready:()=>({l:'workflows you said you understand — next stop: kobestar.com/workflows',k:'Your checkmarks. Each file = a workflow you finished and understood.',w:'You said: practice in the sandbox until you get it, then add it to the real Workflows tab.',d:'When this fills up, those workflows are ready to go live.'}),
+ readyFile:()=>({l:'understood ✓ — ready to add to Workflows',k:'A checkmark you earned.',w:'',d:'Nothing. It is a receipt.'})
+};
+function jobFile(n){
+ const nm=n.n,num=nm.slice(0,2);
+ if(/^00_/.test(nm))return{l:'the ONE input: what you (or the client) handed over to start',k:'The starting material. Everything after this is made from it.',w:'One input means the agent never has to guess what you meant.',d:'Check it is right BEFORE step 01 runs. Garbage in = garbage out.'};
+ if(/\.check\.md$/.test(nm)){const f=/fail/i.test((n.body||'').split('\n').slice(0,3).join(' '));return{l:f?`FAIL on step ${num} — open to read why`:`checker says: step ${num} passed`,k:f?'The checker found a problem. The run stopped here (only this run).':'A note from the checker: this step\'s result is good.',w:'A second agent (or a script) checks the work so you don\'t have to inspect everything yourself.',d:f?'Open it, read the reason, fix the input, re-run just this step.':'Nothing. Only open checks that say FAIL.'}}
+ if(nm==='notes.md')return{l:'your notes on this run: what you changed by hand',k:'What you fixed yourself during this run.',w:'If you fix the same thing in 3 runs, that fix belongs in the step\'s rules instead.',d:'Write one line every time you edit something by hand.'};
+ if(/^\d\d_/.test(nm))return{l:`step ${num}'s ONE result`,k:`What step ${num} made. ${n.t==='d'?'(One folder of the same kind of thing counts as one result.)':''}`,w:'The next step reads this — and only this — from the step before.',d:'If this step needs your OK, double-click it and approve or edit.'};
+ return{l:'',k:'A file in this run.',w:'',d:''};
+}
+function info(n,a){
+ const par=a[a.length-2],gp=a[a.length-3],inICM=a.includes('ICM');
+ let r;
+ if(n.role&&ROLE[n.role])r=ROLE[n.role](n);
+ else if(n.other)r=ROLE.other(n);
+ else if(n.wf)r=ROLE.wf(n);
+ else if(a.includes('Lessons'))r=ROLE.lesson(n);
+ else if(!inICM)r=DECOY;
+ else if(n.n==='_archive')r=ROLE.archive();
+ else if(par==='_archive')r={l:'archived — agents never read this',k:'Something old, parked in the closet.',w:'It was misleading the agents, so it got moved out of sight (not deleted).',d:'Nothing.'};
+ else if(par==='jobs'&&n.t==='d')r=ROLE.job();
+ else if(gp==='jobs')r=jobFile(n);
+ else if(par==='_tools')r=ROLE.script(n);
+ else if(n.n==='_shared'&&par==='ICM')r=ROLE.shared();
+ else if(par==='_shared'||gp==='_shared')r={l:'',k:'Part of this workflow\'s factory: reused on every run.',w:'Saved once, so every run uses the exact same version.',d:'Change it only when you want every future run to change.'};
+ else if(par==='references')r={l:'',k:'A helper this one step reads.',w:'Rules you wrote beat old outputs: agents copy whatever they see.',d:'Keep it short. One rule per line.'};
+ else r={l:'',k:'Part of this workflow.',w:'',d:''};
+ const o={...r};['l','k','w','d'].forEach(x=>{if(n[x]!==undefined&&!(x==='l'&&par==='_tools'))o[x]=n[x]});
+ if(n.script&&n.l)o.l='script — '+n.l;
+ return o;
+}
+function kind(n){if(n.t==='d')return'Folder';if(n.script)return'Script';const e=n.n.split('.').pop().toLowerCase();return({md:'Markdown',html:'HTML page',csv:'Spreadsheet',srt:'Subtitles',txt:'Plain text',blend:'Blender scene',glb:'3D model',mp4:'Video',png:'Image',zip:'ZIP archive',json:'JSON',wav:'Audio'})[e]||'Document'}
+
+/* ---------- tiny markdown ---------- */
+function md(t){
+ const L=String(t||'').split('\n');let h='',tb=[],code=false,cb=[];
+ const inl=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+ const flush=()=>{if(tb.length){h+='<table>'+tb.map(r=>'<tr>'+r.map(c=>`<td>${inl(c.trim())}</td>`).join('')+'</tr>').join('')+'</table>';tb=[]}};
+ for(const l of L){
+  if(/^```/.test(l)){if(code){h+=`<pre>${esc(cb.join('\n'))}</pre>`;cb=[]}code=!code;continue}
+  if(code){cb.push(l);continue}
+  if(/^\|/.test(l)){if(!/^\|[\s\-:|]+\|?$/.test(l))tb.push(l.replace(/^\||\|$/g,'').split('|'));continue}
+  flush();
+  if(/^# /.test(l))h+=`<h1>${inl(l.slice(2))}</h1>`;
+  else if(/^## /.test(l))h+=`<h2>${inl(l.slice(3))}</h2>`;
+  else if(/^- /.test(l))h+=`<div class="li">${inl(l.slice(2))}</div>`;
+  else if(/^\d+\. /.test(l))h+=`<p>${inl(l)}</p>`;
+  else if(!l.trim())h+='<div class="gap"></div>';
+  else h+=`<p>${inl(l)}</p>`;
+ }
+ if(code)h+=`<pre>${esc(cb.join('\n'))}</pre>`;flush();return`<div class="md">${h}</div>`;
+}
+
+/* ---------- steps ---------- */
+const phase=()=>SIM.phases[S.ph];
+const step=()=>phase().steps[S.st];
+function target(){const s=step();if(!s||s.note)return null;return P(s.go||s.hover||s.open||s.act)}
+function complete(){S.st++;save();renderAll();if(S.st>=phase().steps.length)setTimeout(phaseDone,350)}
+function crumb(s){if(s.note)return'';const t=P(s.go||s.hover||s.open||s.act);const dir=s.go?t:t.slice(0,-1);return dir.join(' › ')}
+function verb(s){if(s.go)return'Path bar should read';return'Be in this folder';}
+
+/* ---------- rendering ---------- */
+function renderAll(){renderTracker();renderSide();renderList();renderIcons()}
+function renderTracker(){
+ const sel=$('#simsel');
+ if(!sel.dataset.ready){const groups={};SIMS.forEach(s=>(groups[s.group]=groups[s.group]||[]).push(s));sel.innerHTML=Object.keys(groups).map(g=>`<optgroup label="${esc(g)}">${groups[g].map(s=>`<option value="${s.id}">${MEM.understood[s.id]?'✓ ':''}${esc(s.title)}</option>`).join('')}</optgroup>`).join('');sel.dataset.ready=1}
+ sel.value=SIM.id;
+ $('#card').innerHTML=[['Makes',SIM.makes],['Runs on',SIM.on],['Maker',SIM.maker],['Checker',SIM.checker],['You approve',SIM.approve]].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b||'—')}</dd>`).join('');
+ $('#phases').innerHTML=SIM.phases.map((p,i)=>`<button data-ph="${i}" class="${i===S.ph?'on':''} ${i<S.ph?'ok':''}" ${i>S.ph?'disabled':''}>${i+1} · ${esc(p.name)}</button>`).join('');
+ $('#intro').textContent=phase().intro||'';
+ const st=phase().steps;
+ $('#steps').innerHTML=st.map((s,i)=>{
+  const c=i<S.st?'done':i===S.st?'cur':'';
+  let x=`<li class="${c}"><span class="n">${i<S.st?'✓':String(i+1).padStart(2,'0')}</span><div><b>${esc(s.t)}</b>`;
+  if(i===S.st){x+=`<div class="say">${esc(s.say||'')}</div>`;
+   if(!s.note)x+=`<div class="crumb"><i>${verb(s)}:</i>${esc(crumb(s))}</div>`;
+   x+=`<div class="btns">${s.note?`<button class="pill go" data-gotit>${esc(s.btn||'Got it')}</button>`:`<button class="pill" data-show>Show me where</button>`}</div>`}
+  return x+'</div></li>'}).join('');
+ const cur=$('#steps li.cur');if(cur)cur.scrollIntoView({block:'nearest'});
+ const total=SIM.phases.reduce((a,p)=>a+p.steps.length,0),doneN=SIM.phases.slice(0,S.ph).reduce((a,p)=>a+p.steps.length,0)+S.st;
+ $('#prog').style.width=Math.round(100*doneN/total)+'%';$('#progt').textContent=`${doneN}/${total} steps`;
+}
+function renderSide(){
+ const t=target(),icm=HOME.concat('ICM');
+ const items=[['Favorites'],['Recents',null,'clock'],['Applications',['Macintosh HD','Applications'],'app'],['Desktop',HOME.concat('Desktop'),'fold'],['Documents',HOME.concat('Documents'),'fold'],['Downloads',HOME.concat('Downloads'),'fold'],['imac',HOME,'home'],['ICM',icm,'star'],['Locations'],["Sam's iMac",['Macintosh HD'],'mac'],['Macintosh HD',['Macintosh HD'],'disk'],['Network',null,'net'],['Tags']];
+ const hl=t&&t.includes('ICM')&&!pre(icm,cwd);
+ $('#side').innerHTML='<div class="lights"><i></i><i></i><i></i></div>'+items.map(([n,p,ic])=>!ic?`<h5>${n}</h5>`:`<a data-nav='${p?JSON.stringify(p):''}' class="${p&&eq(p,cwd)?'on':''} ${n==='ICM'&&hl?'target':''}">${SI[ic]}${esc(n)}</a>`).join('')+'<a><span class="tag"></span>Red</a>';
+}
+function renderList(){
+ const n=node(cwd)||ROOT,t=target();
+ $('#ttl').textContent=cwd.length===1?'Macintosh HD':cwd[cwd.length-1];
+ $('#bk').disabled=!back.length;$('#fd').disabled=!fwd.length;
+ const kids=(n.c||[]).slice().sort((a,b)=>a.n.localeCompare(b.n,undefined,{numeric:true,sensitivity:'base'}));
+ const tn=t&&t.length>cwd.length&&pre(cwd,t)?t[cwd.length]:null;
+ $('#list').innerHTML='<div class="lh"><span>Name</span><span>What it is (plain English — hover for more)</span><span>Kind</span></div>'+(kids.length?kids.map(k=>{
+  const a=cwd.concat(k.n),inf=info(k,a),fail=/\.check\.md$/.test(k.n)&&/fail/i.test((k.body||'').split('\n').slice(0,3).join(' '));
+  return`<div class="row ${k.dim?'dim':''} ${sel===k.n?'sel':''} ${tn===k.n?'target':''} ${k._new?'new':''} ${fail?'fail':''}" data-n="${esc(k.n)}"><div class="nm">${icon(k)}<span>${esc(k.n)}</span></div><div class="lbl">${inf.l?'('+esc(inf.l)+')':''}</div><div class="kd">${kind(k)}</div></div>`}).join(''):'<div class="empty">This folder is empty.</div>');
+ clearNew(n);
+ const segs=cwd.map((s,i)=>{const inT=t&&!pre(cwd,t)&&i===commonLen(cwd,t)-1;return`<a data-i="${i}" class="${inT?'target':''}">${i===0?DISK:FOLDER}${esc(s)}</a>`});
+ $('#pb').innerHTML=segs.join('<em>›</em>');
+ $('#st').textContent=`${kids.length} item${kids.length===1?'':'s'}, 83.82 GB available`;
+}
+function commonLen(a,b){let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;return i}
+function renderIcons(){
+ const t=target();
+ $('#icons').innerHTML=['Lessons','Ready for Workflows'].map(n=>{const a=HOME.concat('Desktop',n);const tg=t&&pre(a,t)&&!pre(HOME.concat('Desktop'),cwd);return`<div class="ico ${tg?'target':''}" data-desk="${esc(n)}">${FOLDER}<span>${esc(n)}</span></div>`}).join('');
+}
+
+/* ---------- navigation ---------- */
+function nav(a,hist=true){if(busy)return;if(hist&&!eq(a,cwd)){back.push(cwd);fwd=[]}cwd=a.slice();sel=null;hidePeek();renderSide();renderList();renderIcons();const s=step();if(s&&s.go&&eq(cwd,P(s.go)))complete()}
+function openNode(k,a){if(k.t==='d'){if(k.other){log('script',`That is another workflow. Pick “${(SIMS.find(s=>s.id===k.other)||{}).title}” in the left panel to practice it.`);return}nav(a)}else viewer(k,a)}
+
+/* ---------- peek (hover explainer) ---------- */
+let peekT=null,peekHide=null,peekPath=null,hovT=null;
+function showPeek(k,a,el){
+ clearTimeout(peekHide);const p=$('#peek'),inf=info(k,a);
+ const pv=k.t==='d'?`<h6>INSIDE (${(k.c||[]).length})</h6>`+((k.c||[]).slice(0,14).map(c=>`<div class="pvl">${icon(c)}${esc(c.n)}</div>`).join('')||'<div style="color:#6b6b70">(empty)</div>'):`<h6>PREVIEW</h6>${md((k.body||'(empty file)').split('\n').slice(0,18).join('\n'))}`;
+ p.innerHTML=`<div class="top">${icon(k)}<div><b>${esc(k.n)}</b><small>${esc(inf.l||'')}</small></div></div><div class="pv">${pv}</div><div class="ex"><div><h6>WHAT IT IS</h6><p>${esc(inf.k||'')}</p></div>${inf.w?`<div><h6>WHY IT'S HERE AT THIS STAGE</h6><p>${esc(inf.w)}</p></div>`:''}${inf.d?`<div class="do"><h6>WHAT YOU DO ABOUT IT</h6><p>${esc(inf.d)}</p></div>`:''}</div>`;
+ p.classList.add('on');
+ const r=el.getBoundingClientRect(),W=p.offsetWidth,H=p.offsetHeight;
+ let x=Math.min(Math.max(8,r.left+30),innerWidth-W-8),y=r.bottom+6;if(y+H>innerHeight-8)y=Math.max(8,r.top-H-6);
+ p.style.left=x+'px';p.style.top=y+'px';
+ peekPath=a.join('/');clearTimeout(hovT);const s=step();
+ if(s&&s.hover&&eq(P(s.hover),a)){hovT=setTimeout(()=>{if(peekPath===a.join('/')&&!busy&&step()===s)complete()},900)}
+}
+function hidePeek(){clearTimeout(peekT);clearTimeout(hovT);$('#peek').classList.remove('on');peekPath=null}
+$('#peek').addEventListener('mouseenter',()=>clearTimeout(peekHide));
+$('#peek').addEventListener('mouseleave',()=>{peekHide=setTimeout(hidePeek,150)});
+
+/* ---------- viewer ---------- */
+function viewer(k,a){
+ hidePeek();closeViewer();const s=step(),isAct=s&&s.act&&eq(P(s.act),a);
+ const v=document.createElement('div');v.className='viewer';v.id='viewer';
+ const body=k.script?'```\n'+(k.body||'')+'\n```':(k.body||'(empty file)');
+ v.innerHTML=`<div class="vt"><div class="lights"><i data-close title="Close"></i><i></i><i></i></div><b>${esc(k.n)} — ${esc(a.slice(3,-1).join(' › ')||'')}</b></div><div class="vb">${md(body)}</div>${isAct?`<div class="va"><button class="big" data-run>${esc(s.btn)}</button><small>${esc(s.btnNote||'This is the one thing to do here.')}</small></div>`:`<div class="va"><small>Read-only preview. Close with the red dot or Esc.</small></div>`}`;
+ $('#ctr').appendChild(v);
+ v.querySelector('[data-close]').onclick=closeViewer;
+ const rb=v.querySelector('[data-run]');if(rb)rb.onclick=()=>run(s,rb);
+ if(s&&s.open&&eq(P(s.open),a))complete();
+}
+function closeViewer(){const v=$('#viewer');if(v)v.remove()}
+async function run(s,btn){
+ if(busy)return;busy=true;btn.disabled=true;btn.textContent='Working…';
+ for(const [who,txt] of (s.log||[])){await sleep(who==='Sam'?250:420);log(who,txt)}
+ await sleep(300);apply(s);closeViewer();busy=false;renderList();complete();
+}
+
+/* ---------- log ---------- */
+function log(who,txt){
+ const d=document.createElement('div');
+ if(who==='Sam'){d.className='sam';d.textContent=txt}else{d.innerHTML=`<span style="color:${AGENT_COLORS[who]||'#a1a1aa'}">[${esc(who)}]</span> ${esc(txt)}`}
+ const L=$('#log');L.appendChild(d);while(L.children.length>80)L.firstChild.remove();L.scrollTop=L.scrollHeight;
+}
+
+/* ---------- modal ---------- */
+function closeModal(){const m=$('#modal');if(m)m.remove()}
+function phaseDone(){
+ closeModal();const p=phase(),next=SIM.phases[S.ph+1];
+ const m=document.createElement('div');m.className='modal';m.id='modal';
+ m.innerHTML=`<div class="card glass"><h3>${esc(p.name)} — done ✓</h3><p>${esc(p.outro||'Nice. That is the whole loop.')}</p><div class="row2">${next?`<button class="big" data-next>Start part ${S.ph+2}: ${esc(next.name)}</button>`:`<button class="big" data-und>${MEM.understood[SIM.id]?'Understood ✓ (already marked)':'I understand this — mark it ready for Workflows'}</button>`}<button class="pill" data-pick>Pick another workflow</button><button class="pill" data-stay>Stay and look around</button></div></div>`;
+ $('#ctr').appendChild(m);
+ const nb=m.querySelector('[data-next]');if(nb)nb.onclick=()=>{closeModal();S.ph++;S.st=0;const PH=phase();if(PH.setup)apply(PH.setup);if(PH.intro)log('Sam',PH.intro);save();renderAll()};
+ const ub=m.querySelector('[data-und]');if(ub)ub.onclick=()=>{MEM.understood[SIM.id]=true;save();$('#simsel').dataset.ready='';const r=node(HOME.concat('Desktop','Ready for Workflows'));if(r&&!r.c.find(c=>c.n===SIM.id+'.md'))r.c.push(F(SIM.id+'.md',{role:'readyFile',body:`# ${SIM.title}\nYou marked this workflow as understood.`,_new:1}));log('Sam',`Got it. ${SIM.title} → ready for the real Workflows tab.`);closeModal();renderAll()};
+ m.querySelector('[data-pick]').onclick=()=>{closeModal();$('#simsel').focus()};
+ m.querySelector('[data-stay]').onclick=closeModal;
+}
+
+/* ---------- events ---------- */
+$('#simsel').onchange=e=>load(e.target.value,0,0);
+$('#reset').onclick=()=>load(SIM.id,0,0);
+$('#phases').onclick=e=>{const b=e.target.closest('[data-ph]');if(b&&!b.disabled)load(SIM.id,+b.dataset.ph,0)};
+$('#steps').onclick=e=>{
+ if(e.target.closest('[data-gotit]')){const s=step();if(s&&s.note){if(s.log)s.log.forEach(([w,t])=>log(w,t));complete()}}
+ if(e.target.closest('[data-show]')){const el=document.querySelector('.row.target,.side a.target,.pb a.target,.ico.target');if(el){el.scrollIntoView({block:'center'});el.animate([{transform:'scale(1.03)'},{transform:'scale(1)'}],{duration:500,iterations:2})}else log('script','Look for the yellow outline. If the file is already open, use the big blue button.')}
+};
+$('#side').onclick=e=>{const a=e.target.closest('a[data-nav]');if(a&&a.dataset.nav)nav(JSON.parse(a.dataset.nav))};
+$('#pb').onclick=e=>{const a=e.target.closest('a[data-i]');if(a)nav(cwd.slice(0,+a.dataset.i+1))};
+$('#bk').onclick=()=>{if(back.length){fwd.push(cwd);nav(back.pop(),false)}};
+$('#fd').onclick=()=>{if(fwd.length){back.push(cwd);nav(fwd.pop(),false)}};
+const list=$('#list');
+let lastTap={n:null,t:0};
+list.addEventListener('mouseover',e=>{const r=e.target.closest('.row');if(!r)return;clearTimeout(peekT);clearTimeout(peekHide);peekT=setTimeout(()=>{const k=(node(cwd).c||[]).find(c=>c.n===r.dataset.n);if(k)showPeek(k,cwd.concat(k.n),r)},260)});
+list.addEventListener('mouseout',e=>{const r=e.target.closest('.row');if(r&&!r.contains(e.relatedTarget)){clearTimeout(peekT);peekHide=setTimeout(()=>{if(!$('#peek').matches(':hover'))hidePeek()},180)}});
+list.addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;sel=r.dataset.n;list.querySelectorAll('.row.sel').forEach(x=>x.classList.remove('sel'));r.classList.add('sel')});
+list.addEventListener('dblclick',e=>{const r=e.target.closest('.row');if(!r)return;const k=(node(cwd).c||[]).find(c=>c.n===r.dataset.n);if(k)openNode(k,cwd.concat(k.n))});
+list.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;const r=e.target.closest('.row');if(!r)return;const k=(node(cwd).c||[]).find(c=>c.n===r.dataset.n);if(!k)return;const now=Date.now();if(lastTap.n===k.n&&now-lastTap.t<4000){lastTap={n:null,t:0};openNode(k,cwd.concat(k.n))}else{lastTap={n:k.n,t:now};showPeek(k,cwd.concat(k.n),r)}});
+const icons=$('#icons');
+icons.addEventListener('dblclick',e=>{const i=e.target.closest('[data-desk]');if(i)nav(HOME.concat('Desktop',i.dataset.desk))});
+icons.addEventListener('click',e=>{const i=e.target.closest('[data-desk]');icons.querySelectorAll('.ico').forEach(x=>x.classList.toggle('sel',x===i))});
+icons.addEventListener('mouseover',e=>{const i=e.target.closest('[data-desk]');if(!i)return;const a=HOME.concat('Desktop',i.dataset.desk);clearTimeout(peekT);peekT=setTimeout(()=>{const k=node(a);if(k)showPeek(k,a,i)},260)});
+icons.addEventListener('mouseout',e=>{const i=e.target.closest('[data-desk]');if(i&&!i.contains(e.relatedTarget)){clearTimeout(peekT);peekHide=setTimeout(()=>{if(!$('#peek').matches(':hover'))hidePeek()},180)}});
+icons.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;const i=e.target.closest('[data-desk]');if(i)nav(HOME.concat('Desktop',i.dataset.desk))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeViewer();hidePeek()}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#peek,.row,.ico'))hidePeek()});
+const clock=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+'  '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};clock();setInterval(clock,20000);
+
+/* ---------- start ---------- */
+const h=location.hash.slice(1),pos=MEM.pos;
+if(h&&SIMS.find(s=>s.id===h))load(h,0,0);else if(pos&&SIMS.find(s=>s.id===pos.sim))load(pos.sim,pos.ph,pos.st);else load(SIMS[0].id,0,0);
+window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(SIMS.find(s=>s.id===id))load(id,0,0)});
+})();
+
+</script>
+</body></html>
