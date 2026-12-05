@@ -2,8 +2,8 @@
  * Fernly — Project Management Dashboard with Kanban, a free piece by Code and Chill.
  * https://21st.dev/@codeandchill/components/fernly-project-dashboard
  *
- * kobestar.com/pipeline version: recoloured from Sam's glass-blob reference (teal, aqua,
- * deep sea, ice, a warm orange glint), filled with sample tasks, and every page built and open
+ * kobestar.com/pipeline version: recoloured from Sam's glass-blob reference (blacks, deep
+ * purple, magenta, orange glint and a little night blue; dark by default), filled with sample tasks, and every page built and open
  * (Analytics, Team and Help included). Nothing is saved: a reload resets the sample data.
  */
 import {
@@ -167,11 +167,11 @@ const ME = "sh";
 
 const PEOPLE: Person[] = [
   { id: "sh", name: "Sam Hyde", tint: "#f4c9b4" },
-  { id: "op", name: "Opus M3", tint: "#bfe9e4" },
+  { id: "op", name: "Opus M3", tint: "#e9c9f0" },
   { id: "cx", name: "Codex Astra", tint: "#cfd6f7" },
   { id: "gn", name: "Gemini Neon", tint: "#e5d3f5" },
   { id: "cu", name: "Cursor iMac", tint: "#f5dfb5" },
-  { id: "dt", name: "dot", tint: "#c9ebf0" },
+  { id: "dt", name: "dot", tint: "#c9d6f0" },
 ];
 
 const SEED_TASKS: Task[] = [
@@ -199,7 +199,7 @@ const SEED_PROJECTS: Project[] = [
 ];
 
 const SEED_TEAM: Member[] = [
-  { id: "m1", name: "Opus M3", tint: "#bfe9e4", task: "Home Repo Start-here Map", state: "done" },
+  { id: "m1", name: "Opus M3", tint: "#e9c9f0", task: "Home Repo Start-here Map", state: "done" },
   { id: "m2", name: "Codex Astra", tint: "#cfd6f7", task: "Stargate Bug-ticket Loop", state: "prog" },
   { id: "m3", name: "Gemini Neon", tint: "#e5d3f5", task: "Domain Map Link Check", state: "pend" },
   { id: "m4", name: "Cursor iMac", tint: "#f5dfb5", task: "vox.baby Landing Refresh", state: "prog" },
@@ -207,11 +207,11 @@ const SEED_TEAM: Member[] = [
 
 const SEED_ROSTER: Mate[] = [
   { id: "sh", name: "Sam Hyde", tint: "#f4c9b4", role: "Director", dept: "Direct", presence: "online", where: "Primary iMac", load: 70 },
-  { id: "op", name: "Opus M3", tint: "#bfe9e4", role: "Lead builder", dept: "Build", presence: "online", where: "M3", load: 82 },
+  { id: "op", name: "Opus M3", tint: "#e9c9f0", role: "Lead builder", dept: "Build", presence: "online", where: "M3", load: 82 },
   { id: "cx", name: "Codex Astra", tint: "#cfd6f7", role: "Builder", dept: "Build", presence: "online", where: "PC", load: 64 },
   { id: "cu", name: "Cursor iMac", tint: "#f5dfb5", role: "Desktop agent", dept: "Build", presence: "away", where: "Primary iMac", load: 57 },
   { id: "gn", name: "Gemini Neon", tint: "#e5d3f5", role: "Reviewer", dept: "Defend", presence: "online", where: "PC", load: 48 },
-  { id: "dt", name: "dot", tint: "#c9ebf0", role: "Handoffs and receipts", dept: "Market", presence: "offline", where: "Cloud", load: 35 },
+  { id: "dt", name: "dot", tint: "#c9d6f0", role: "Handoffs and receipts", dept: "Market", presence: "offline", where: "Cloud", load: 35 },
 ];
 
 const EVENTS: CalEvent[] = [
@@ -249,7 +249,7 @@ const STATUSES: { id: Status; label: string; dot: string }[] = [
 const KINDS: Record<Kind, string> = { meeting: "Meeting", team: "Team", review: "Review", deadline: "Deadline", social: "Social" };
 const PRI_LABEL: Record<Pri, string> = { high: "High", med: "Medium", low: "Low" };
 const TAGS: Tag[] = ["Design", "Backend", "Frontend", "QA", "Marketing"];
-const TINTS = ["#bfe9e4", "#f6c6c2", "#cfd6f7", "#f5dfb5", "#e5d3f5", "#c9ebf0"];
+const TINTS = ["#e9c9f0", "#f6c6c2", "#cfd6f7", "#f5dfb5", "#e5d3f5", "#c9d6f0"];
 const DEPTS: Dept[] = ["Direct", "Build", "Defend", "Market"];
 
 const BARS: { d: string; full: string; v: number; kind: "plan" | "mid" | "light" | "dark" }[] = [
@@ -359,32 +359,34 @@ const wave = (i: number, seed: number) => {
 };
 
 /* ------------------------------------------------------------------ styles */
-/* Palette pulled from the glass blob (Drive 28.png): deep sea #082a38, glass cyan #1d8aa3, ice aqua #5ccbdd,
-   ice #eef7f6 and the warm glint #ec8a3a at the top right. */
+/* Palette pulled from the glass blob (Drive 28.png), per Sam: blacks #050307 / #0c0612, deep purple #6b2a8c,
+   violet #9b5cd6, magenta #c23f9f, orange glint #f0782f and ember #a8341a, and only a little night blue #2f5f9a.
+   No cyan. Gradients are layered from many of these at once, like light through the blob. */
 
 const STYLE = `
 .fy-root{
-  --fy-950:color-mix(in srgb,var(--fy-a) 42%,#02121a);--fy-800:color-mix(in srgb,var(--fy-a) 74%,#031822);
-  --fy-700:var(--fy-a);--fy-600:color-mix(in oklab,var(--fy-a) 82%,#66d3e6);
-  --fy-400:color-mix(in oklab,var(--fy-a) 45%,#88e0e2);--fy-100:color-mix(in oklab,var(--fy-a) 12%,#f4fbfa);
-  --fy-glint:#ec8a3a;--fy-glint-soft:#f6b26b;--fy-ice:#eef7f6;
-  --background:#e3eceb;--muted:#f1f6f5;--card:#fcfefe;--card-foreground:#0a2226;--foreground:#0a2226;
-  --muted-foreground:#5a6d6e;--border:#dae6e4;--ring:var(--fy-600);
-  --fy-faint:#647879;--fy-hatch:#89a3a2;--fy-text:var(--fy-800);--fy-mark:var(--fy-700);--fy-strong:var(--fy-950);
-  --fy-line:var(--fy-950);--fy-soft:var(--fy-100);--fy-mark-bg:#c8ecf3;
+  --fy-950:color-mix(in srgb,var(--fy-a) 42%,#07030c);--fy-800:color-mix(in srgb,var(--fy-a) 74%,#0c0612);
+  --fy-700:var(--fy-a);--fy-600:color-mix(in oklab,var(--fy-a) 82%,#9b5cd6);
+  --fy-400:color-mix(in oklab,var(--fy-a) 45%,#c9a0f0);--fy-100:color-mix(in oklab,var(--fy-a) 12%,#faf6fb);
+  --fy-glint:#f0782f;--fy-glint-soft:#ffa552;--fy-ice:#f4eff6;
+  --fy-mag:#c23f9f;--fy-ember:#a8341a;--fy-blue:#2f5f9a;--fy-black:#050307;
+  --background:#ece6ef;--muted:#f5f1f7;--card:#fefcff;--card-foreground:#1a0f22;--foreground:#1a0f22;
+  --muted-foreground:#6c5e74;--border:#e5dcea;--ring:var(--fy-600);
+  --fy-faint:#77687f;--fy-hatch:#a596ad;--fy-text:var(--fy-800);--fy-mark:var(--fy-700);--fy-strong:var(--fy-950);
+  --fy-line:var(--fy-950);--fy-soft:var(--fy-100);--fy-mark-bg:#e4d0f3;
   --fy-amber:#b0600f;--fy-amber-bg:#fdf0e2;--fy-rose:#c23b3b;--fy-rose-bg:#fdeceb;
-  --fy-shadow:0 1px 2px rgb(8 42 56/.05),0 8px 24px -12px rgb(8 42 56/.14);
-  --fy-pop:0 0 0 1px var(--border),0 24px 60px -20px rgb(8 42 56/.38);
-  --fy-deep:color-mix(in srgb,var(--fy-950) 60%,#010a0c);--fy-swirl:color-mix(in srgb,var(--fy-400) 22%,transparent);
+  --fy-shadow:0 1px 2px rgb(26 11 38/.05),0 8px 24px -12px rgb(26 11 38/.14);
+  --fy-pop:0 0 0 1px var(--border),0 24px 60px -20px rgb(26 11 38/.38);
+  --fy-deep:color-mix(in srgb,var(--fy-950) 60%,#030105);--fy-swirl:color-mix(in srgb,var(--fy-400) 22%,transparent);
   font-family:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   font-size:15px;line-height:1.45;color:var(--foreground);background:var(--background);
   font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;color-scheme:light;
 }
 .fy-root.fy-dark{
-  --background:#04090d;--muted:#08161d;--card:#0d1f28;--card-foreground:#e3f0f4;--foreground:#e3f0f4;
-  --muted-foreground:#94aab3;--border:#183440;--fy-faint:#8aa1ab;--fy-hatch:#57717d;
-  --fy-text:var(--fy-400);--fy-mark:var(--fy-400);--fy-strong:color-mix(in oklab,var(--fy-400) 40%,#eef8f6);
-  --fy-line:color-mix(in oklab,var(--fy-400) 60%,transparent);--fy-soft:color-mix(in oklab,var(--fy-a) 26%,#0d1f28);
+  --background:#050307;--muted:#0b0710;--card:#130c1a;--card-foreground:#f1ebf4;--foreground:#f1ebf4;
+  --muted-foreground:#ab9db5;--border:#2a1d33;--fy-faint:#9a8ba5;--fy-hatch:#6a5876;
+  --fy-text:var(--fy-400);--fy-mark:var(--fy-400);--fy-strong:color-mix(in oklab,var(--fy-400) 40%,#f3eef6);
+  --fy-line:color-mix(in oklab,var(--fy-400) 60%,transparent);--fy-soft:color-mix(in oklab,var(--fy-a) 26%,#130c1a);
   --fy-mark-bg:color-mix(in oklab,var(--fy-a) 45%,transparent);
   --fy-amber:#f3ae63;--fy-amber-bg:rgb(243 174 99/.12);--fy-rose:#f39191;--fy-rose-bg:rgb(243 145 145/.12);
   --fy-shadow:0 1px 2px rgb(0 0 0/.3),0 14px 30px -16px rgb(0 0 0/.7);
@@ -395,26 +397,40 @@ const STYLE = `
 .fy-focus-in:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--fy-600)}
 .fy-scroll{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fy-hatch) 55%,transparent) transparent}
 .fy-noscroll{scrollbar-width:none}.fy-noscroll::-webkit-scrollbar{display:none}
-.fy-primary{color:#f2fbfa;background:linear-gradient(170deg,var(--fy-600) 0%,var(--fy-800) 55%,var(--fy-950) 100%)}
-.fy-primary:hover{background:linear-gradient(170deg,var(--fy-400) 0%,var(--fy-700) 55%,var(--fy-800) 100%)}
+.fy-primary{color:#f8f3fa;background:
+  radial-gradient(60% 120% at 100% 0%,color-mix(in srgb,var(--fy-glint) 75%,transparent),transparent 60%),
+  radial-gradient(50% 110% at 0% 100%,color-mix(in srgb,var(--fy-blue) 55%,transparent),transparent 65%),
+  linear-gradient(120deg,var(--fy-black) 0%,var(--fy-800) 28%,var(--fy-700) 52%,var(--fy-mag) 78%,var(--fy-ember) 100%)}
+.fy-primary:hover{background:
+  radial-gradient(70% 130% at 100% 0%,var(--fy-glint-soft),transparent 60%),
+  radial-gradient(50% 110% at 0% 100%,color-mix(in srgb,var(--fy-blue) 70%,transparent),transparent 65%),
+  linear-gradient(120deg,var(--fy-800) 0%,var(--fy-700) 30%,var(--fy-600) 55%,var(--fy-mag) 80%,var(--fy-glint) 100%)}
 .fy-ghost{color:var(--foreground);background:var(--card);box-shadow:inset 0 0 0 1.5px var(--fy-line)}
 .fy-ghost:hover{background:var(--fy-soft)}
 .fy-chip{box-shadow:inset 0 0 0 1.5px var(--fy-line)}.fy-chip:hover{background:var(--fy-soft)}
-/* hero: glass blob, cyan body sinking into deep sea, ice highlight on the left, orange glint top right, magenta shimmer bottom left */
-.fy-hero{position:relative;overflow:hidden;color:#f1fbfa;background:
-  radial-gradient(38% 46% at 96% 0%,color-mix(in srgb,var(--fy-glint) 70%,transparent),transparent 72%),
-  radial-gradient(60% 70% at 0% 0%,rgb(238 247 246/.28),transparent 65%),
-  radial-gradient(34% 40% at 14% 100%,rgb(214 90 200/.22),transparent 70%),
-  linear-gradient(140deg,var(--fy-600) 0%,var(--fy-700) 30%,var(--fy-800) 62%,var(--fy-950) 100%);
+/* hero: light through the glass blob. Black edges, a deep purple body, an orange glint streak across the
+   top, magenta and violet iridescence low on the left, a little night blue at the bottom right. */
+.fy-hero{position:relative;overflow:hidden;color:#f7f2f9;background:
+  radial-gradient(30% 38% at 92% 6%,color-mix(in srgb,var(--fy-glint-soft) 85%,transparent),transparent 70%),
+  linear-gradient(158deg,transparent 18%,color-mix(in srgb,var(--fy-glint) 55%,transparent) 30%,transparent 42%),
+  radial-gradient(36% 44% at 10% 92%,color-mix(in srgb,var(--fy-mag) 70%,transparent),transparent 70%),
+  radial-gradient(28% 34% at 30% 70%,color-mix(in srgb,#9b5cd6 45%,transparent),transparent 70%),
+  radial-gradient(34% 40% at 88% 96%,color-mix(in srgb,var(--fy-blue) 60%,transparent),transparent 70%),
+  radial-gradient(40% 50% at 8% 8%,rgb(244 239 246/.16),transparent 65%),
+  linear-gradient(135deg,var(--fy-black) 0%,var(--fy-950) 18%,var(--fy-800) 40%,var(--fy-700) 58%,var(--fy-ember) 82%,var(--fy-black) 100%);
   box-shadow:0 14px 30px -16px color-mix(in srgb,var(--fy-950) 70%,transparent),inset 0 1px 0 rgb(255 255 255/.25)}
-.fy-hero::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(90% 80% at 100% 100%,color-mix(in srgb,var(--fy-400) 32%,transparent),transparent 60%)}
+.fy-hero::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:
+  conic-gradient(from 210deg at 22% 78%,transparent 0deg,rgb(255 120 60/.18) 30deg,rgb(194 63 159/.22) 60deg,rgb(47 95 154/.16) 95deg,transparent 130deg),
+  radial-gradient(120% 90% at 50% 120%,rgb(5 3 7/.55),transparent 60%)}
 .fy-hero>*{position:relative;z-index:1}
-.fy-swirl{position:relative;isolation:isolate;overflow:hidden;color:#eef8f6;background:var(--fy-deep)}
+.fy-swirl{position:relative;isolation:isolate;overflow:hidden;color:#f3eef6;background:var(--fy-deep)}
 .fy-swirl::before{content:"";position:absolute;inset:-40%;z-index:-1;background:
   repeating-radial-gradient(circle at 78% 70%,transparent 0 14px,var(--fy-swirl) 15px 16px),
-  radial-gradient(26% 22% at 82% 18%,color-mix(in srgb,var(--fy-glint) 45%,transparent),transparent 70%),
+  radial-gradient(26% 22% at 82% 18%,color-mix(in srgb,var(--fy-glint) 60%,transparent),transparent 70%),
+  radial-gradient(30% 26% at 20% 80%,color-mix(in srgb,var(--fy-mag) 45%,transparent),transparent 70%),
+  radial-gradient(24% 22% at 60% 95%,color-mix(in srgb,var(--fy-blue) 40%,transparent),transparent 70%),
   radial-gradient(70% 60% at 85% 85%,var(--fy-700),transparent 70%),
-  radial-gradient(60% 50% at 10% 0%,var(--fy-950),transparent 70%)}
+  radial-gradient(60% 50% at 10% 0%,var(--fy-black),transparent 70%)}
 .fy-hatch{background:repeating-linear-gradient(-45deg,var(--fy-hatch) 0 2.4px,transparent 2.4px 8px);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fy-hatch) 35%,transparent)}
 .fy-sw-hatch{background:repeating-linear-gradient(-45deg,var(--fy-hatch) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fy-hatch) 40%,transparent)}
 .fy-stem::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:10px;transform:translateX(-50%);background:var(--fy-hatch)}
@@ -445,11 +461,11 @@ const STYLE = `
 @media (min-width:768px){.fy-help{gap:16px}}
 @media (min-width:1280px){.fy-help{grid-template-columns:minmax(0,2fr) minmax(300px,1fr);align-items:start}}
 .fy-pico{position:relative;flex:none;width:28px;height:28px;border-radius:8px}
-.fy-pico-api{border-radius:4px;background:repeating-linear-gradient(-60deg,transparent 0 4px,#1d8aa3 4px 7px,transparent 7px 9px)}
-.fy-pico-flow{border-radius:50%;background:conic-gradient(#2299b0 0 33%,#082a38 0 66%,#88e0e2 0)}
-.fy-pico-dash{background:linear-gradient(#ec8a3a,#ec8a3a) 50% 0/6px 11px no-repeat,linear-gradient(#5ccbdd,#5ccbdd) 50% 100%/6px 11px no-repeat,linear-gradient(#0e4f66,#0e4f66) 0 50%/11px 6px no-repeat,linear-gradient(#a3dfea,#a3dfea) 100% 50%/11px 6px no-repeat}
-.fy-pico-speed{border-radius:50%;background:conic-gradient(from 200deg,#f6b26b 0 50%,#ec8a3a 0 75%,transparent 0)}
-.fy-pico-qa{background:radial-gradient(circle at 50% 30%,#ec8a3a 0 6px,transparent 6.5px),radial-gradient(circle at 28% 70%,#1d8aa3 0 6px,transparent 6.5px),radial-gradient(circle at 72% 70%,#082a38 0 6px,transparent 6.5px)}
+.fy-pico-api{border-radius:4px;background:repeating-linear-gradient(-60deg,transparent 0 4px,#6b2a8c 4px 7px,transparent 7px 9px)}
+.fy-pico-flow{border-radius:50%;background:conic-gradient(#8a3fb0 0 33%,#1a0b26 0 66%,#c9a0f0 0)}
+.fy-pico-dash{background:linear-gradient(#f0782f,#f0782f) 50% 0/6px 11px no-repeat,linear-gradient(#b07ae0,#b07ae0) 50% 100%/6px 11px no-repeat,linear-gradient(#2a4f86,#2a4f86) 0 50%/11px 6px no-repeat,linear-gradient(#d9b8f2,#d9b8f2) 100% 50%/11px 6px no-repeat}
+.fy-pico-speed{border-radius:50%;background:conic-gradient(from 200deg,#ffa552 0 50%,#f0782f 0 75%,transparent 0)}
+.fy-pico-qa{background:radial-gradient(circle at 50% 30%,#f0782f 0 6px,transparent 6.5px),radial-gradient(circle at 28% 70%,#6b2a8c 0 6px,transparent 6.5px),radial-gradient(circle at 72% 70%,#1a0b26 0 6px,transparent 6.5px)}
 .fy-pico-new{border-radius:50%;background:radial-gradient(circle,var(--fy-400) 0 5px,transparent 5.5px),var(--fy-soft)}
 .fy-tag-design{color:#a6457a;background:#fbe9f2}.fy-tag-backend{color:#2f55c9;background:#e8eefd}
 .fy-tag-frontend{color:var(--fy-text);background:var(--fy-soft)}.fy-tag-qa{color:#7a4bc9;background:#f0e9fc}
@@ -500,18 +516,18 @@ function Logo({ className = "" }: { className?: string }) {
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
       <defs>
         <linearGradient id={`${id}-a`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#c4eef5" />
+          <stop offset="0" stopColor="#e6d2f7" />
           <stop offset=".45" stopColor="var(--fy-600)" />
           <stop offset="1" stopColor="var(--fy-950)" />
         </linearGradient>
         <radialGradient id={`${id}-g`} cx=".85" cy=".1" r=".5">
-          <stop offset="0" stopColor="#ec8a3a" stopOpacity=".9" />
-          <stop offset="1" stopColor="#ec8a3a" stopOpacity="0" />
+          <stop offset="0" stopColor="#f0782f" stopOpacity=".9" />
+          <stop offset="1" stopColor="#f0782f" stopOpacity="0" />
         </radialGradient>
       </defs>
       <path d="M13 3.5 27.5 13 25 26.5 11 29 4 17Z" fill={`url(#${id}-a)`} />
       <path d="M13 3.5 27.5 13 25 26.5 11 29 4 17Z" fill={`url(#${id}-g)`} />
-      <path d="M13 3.5 14.5 17 4 17M14.5 17 25 26.5M14.5 17 27.5 13" fill="none" stroke="#f4fbfa" strokeOpacity=".55" strokeWidth="1.1" strokeLinejoin="round" />
+      <path d="M13 3.5 14.5 17 4 17M14.5 17 25 26.5M14.5 17 27.5 13" fill="none" stroke="#faf6fb" strokeOpacity=".55" strokeWidth="1.1" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -708,7 +724,7 @@ function Seg<T extends string>({ options, value, onChange, label, id, small }: {
             type="button"
             aria-pressed={on}
             onClick={() => onChange(o.id)}
-            className={`fy-focus-in relative flex-none whitespace-nowrap rounded-full font-medium transition-colors duration-200 ${small ? "h-8 px-3.5 text-[13px]" : "h-10 px-[18px] text-sm"} ${on ? "text-[#f2fbfa]" : "text-muted-foreground hover:text-foreground"}`}
+            className={`fy-focus-in relative flex-none whitespace-nowrap rounded-full font-medium transition-colors duration-200 ${small ? "h-8 px-3.5 text-[13px]" : "h-10 px-[18px] text-sm"} ${on ? "text-[#f8f3fa]" : "text-muted-foreground hover:text-foreground"}`}
           >
             {on ? <motion.span layoutId={`${id}-pill`} className="fy-primary absolute inset-0 rounded-full" transition={{ type: "spring", bounce: 0, duration: 0.45 }} /> : null}
             <span className="relative">{o.label}</span>
@@ -738,7 +754,7 @@ function StatCard({ title, value, note, trend, hero, area, onOpen }: { title: st
           onClick={onOpen}
           aria-label={`Open tasks from ${title}`}
           className={`fy-focus grid h-[30px] w-[30px] flex-none place-items-center rounded-full transition-[transform,background-color,color] duration-300 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:rotate-45 sm:h-[38px] sm:w-[38px] ${
-            hero ? "bg-[#f1fbfa] text-[var(--fy-950)] hover:bg-[var(--fy-glint-soft)]" : "shadow-[inset_0_0_0_1.5px_currentColor] hover:bg-foreground hover:text-card"
+            hero ? "bg-[#f7f2f9] text-[var(--fy-950)] hover:bg-[var(--fy-glint-soft)]" : "shadow-[inset_0_0_0_1.5px_currentColor] hover:bg-foreground hover:text-card"
           }`}
         >
           <ArrowUpRight className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -747,7 +763,7 @@ function StatCard({ title, value, note, trend, hero, area, onOpen }: { title: st
       <p className="mb-2 mt-auto pt-3 text-[40px] font-semibold leading-none tracking-[-0.04em] sm:text-[48px]">
         <CountUp value={value} />
       </p>
-      <p className={`flex items-center gap-2 text-[11.5px] sm:text-[13px] ${hero ? "text-[#c2ebf3]" : trend === undefined ? "text-[var(--fy-text)]" : "text-muted-foreground"}`}>
+      <p className={`flex items-center gap-2 text-[11.5px] sm:text-[13px] ${hero ? "text-[#e8d8f2]" : trend === undefined ? "text-[var(--fy-text)]" : "text-muted-foreground"}`}>
         {trend !== undefined ? (
           <span className="inline-flex items-center gap-px rounded-[5px] px-1 text-[10.5px] leading-4 shadow-[inset_0_0_0_1px_currentColor]">
             {trend}
@@ -831,7 +847,7 @@ function BarsCard() {
                     : bar.kind === "mid"
                       ? "bg-[linear-gradient(180deg,var(--fy-600),var(--fy-800))]"
                       : bar.kind === "light"
-                        ? "bg-[linear-gradient(180deg,#c4eef5,var(--fy-400))]"
+                        ? "bg-[linear-gradient(180deg,#e6d2f7,var(--fy-400))]"
                         : "bg-[linear-gradient(180deg,var(--fy-800),var(--fy-strong))]"
                 }`}
               />
@@ -971,7 +987,7 @@ function DashboardView({ q, stats, projects, team, today, elapsed, running, meet
             type="button"
             aria-pressed={meetingFor !== null}
             onClick={onMeeting}
-            className={`fy-focus mt-auto inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full text-[15px] font-medium text-[#f2fbfa] ${
+            className={`fy-focus mt-auto inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full text-[15px] font-medium text-[#f8f3fa] ${
               meetingFor !== null ? "bg-[linear-gradient(180deg,#e0794a,#a8401f)]" : "fy-primary"
             }`}
           >
@@ -1036,7 +1052,7 @@ function DashboardView({ q, stats, projects, team, today, elapsed, running, meet
                 whileTap={{ scale: 0.94 }}
                 onClick={() => onTracker("toggle")}
                 aria-label={running ? "Pause timer" : "Start timer"}
-                className="grid h-[50px] w-[50px] place-items-center rounded-full bg-[#f1fbfa] text-[var(--fy-950)] outline-none focus-visible:shadow-[0_0_0_3px_var(--fy-deep),0_0_0_5px_#f1fbfa]"
+                className="grid h-[50px] w-[50px] place-items-center rounded-full bg-[#f7f2f9] text-[var(--fy-950)] outline-none focus-visible:shadow-[0_0_0_3px_var(--fy-deep),0_0_0_5px_#f7f2f9]"
               >
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span key={running ? "p" : "s"} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} transition={{ type: "spring", bounce: 0, duration: 0.45 }}>
@@ -1050,7 +1066,7 @@ function DashboardView({ q, stats, projects, team, today, elapsed, running, meet
                 whileTap={{ scale: 0.94 }}
                 onClick={() => onTracker("stop")}
                 aria-label="Stop and log timer"
-                className="grid h-[50px] w-[50px] place-items-center rounded-full bg-[var(--fy-glint)] text-[#fff7ef] outline-none focus-visible:shadow-[0_0_0_3px_var(--fy-deep),0_0_0_5px_#f1fbfa]"
+                className="grid h-[50px] w-[50px] place-items-center rounded-full bg-[var(--fy-glint)] text-[#fff7ef] outline-none focus-visible:shadow-[0_0_0_3px_var(--fy-deep),0_0_0_5px_#f7f2f9]"
               >
                 <Square className="h-[18px] w-[18px]" fill="currentColor" strokeWidth={0} />
               </motion.button>
@@ -1833,7 +1849,7 @@ function Spark({ vals, light }: { vals: number[]; light?: boolean }) {
         strokeLinecap="round"
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
-        style={{ stroke: light ? "#f1fbfa" : "var(--fy-600)" }}
+        style={{ stroke: light ? "#f7f2f9" : "var(--fy-600)" }}
         initial={{ pathLength: 0 }}
         animate={{ pathLength: 1 }}
         transition={{ duration: 1.2, ease: E_OUT, delay: 0.5 }}
@@ -1849,7 +1865,7 @@ function KpiCard({ area, title, value, suffix, decimals, note, vals, hero }: { a
       <p className="mt-3 text-[34px] font-semibold leading-none tracking-[-0.04em] sm:text-[40px]">
         <CountUp value={value} suffix={suffix} decimals={decimals} />
       </p>
-      <p className={`mt-2 text-[12px] sm:text-[13px] ${hero ? "text-[#c2ebf3]" : "text-muted-foreground"}`}>{note}</p>
+      <p className={`mt-2 text-[12px] sm:text-[13px] ${hero ? "text-[#e8d8f2]" : "text-muted-foreground"}`}>{note}</p>
       <Spark vals={vals} light={hero} />
     </Card>
   );
@@ -2198,7 +2214,7 @@ function TeamView({ q, roster, tasks, onDialog, onGo }: { q: string; roster: Mat
                 <Avatar name={sel.name} tint={sel.tint} size={64} ring="rgb(255 255 255/.5)" />
                 <div className="min-w-0">
                   <p className="text-[22px] font-semibold tracking-[-0.03em]">{sel.name}</p>
-                  <p className="text-[14px] text-[#c2ebf3]">
+                  <p className="text-[14px] text-[#e8d8f2]">
                     {sel.role} · {sel.dept}
                   </p>
                 </div>
@@ -2270,7 +2286,7 @@ const FAQ: { t: Topic; q: string; a: string }[] = [
   { t: "pages", q: "How does the timer work?", a: "On the Dashboard, press play to start the Time Tracker and pause to hold it. The square button logs the time and resets it to zero." },
   { t: "pages", q: "Can I export the tasks?", a: "Yes. On Analytics, Export CSV downloads every task with its team, priority, status, due date and people." },
   { t: "look", q: "How do I switch to light mode?", a: "Pipeline is dark by default. To switch to light, go to Settings → Appearance → Theme." },
-  { t: "look", q: "Can I change the colour?", a: "Settings → Appearance → Accent. All four accents come from the glass blob: glass cyan, deep sea, ice aqua and the orange glint." },
+  { t: "look", q: "Can I change the colour?", a: "Settings → Appearance → Accent. All four accents come from the glass blob: deep purple, night blue, magenta and the orange glint." },
   { t: "look", q: "Where is the kobestar menu?", a: "It stays across the top of the page on every Pipeline screen, so you can jump to ICM, Resources, Design/Formatting, Workflows or Activity at any time." },
 ];
 
@@ -2369,12 +2385,12 @@ function HelpView({ q }: { q: string }) {
             </ul>
           </Card>
           <motion.section variants={cardV} aria-label="Contact" className="fy-swirl rounded-[20px] p-5 shadow-[var(--fy-shadow)]">
-            <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-[#eef8f6] text-[var(--fy-950)]">
+            <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-[#f3eef6] text-[var(--fy-950)]">
               <LifeBuoy className="h-4 w-4" strokeWidth={2} />
             </span>
             <p className="mt-3 text-[20px] leading-[1.15] tracking-[-0.02em]">Need a person?</p>
-            <p className="mt-1.5 text-[13.5px] text-[#c0d9e0]">Post it in the kobestar Activity feed and it gets picked up with a receipt.</p>
-            <a href="/activity/" className="mt-5 block rounded-full bg-[var(--fy-800)] p-2.5 text-center text-[14px] font-semibold transition-colors hover:bg-[var(--fy-700)] focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_#eef8f6]">
+            <p className="mt-1.5 text-[13.5px] text-[#d6c8de]">Post it in the kobestar Activity feed and it gets picked up with a receipt.</p>
+            <a href="/activity/" className="mt-5 block rounded-full bg-[var(--fy-800)] p-2.5 text-center text-[14px] font-semibold transition-colors hover:bg-[var(--fy-700)] focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_#f3eef6]">
               Open Activity
             </a>
           </motion.section>
@@ -2510,9 +2526,9 @@ const SET_TABS: { id: SetTab; label: string; icon: LucideIcon }[] = [
 
 /** Four accents, all sampled from the glass blob. */
 const ACCENTS: { id: string; label: string; hex: string }[] = [
-  { id: "#1d8aa3", label: "Glass cyan", hex: "#1d8aa3" },
-  { id: "#0e4f66", label: "Deep sea", hex: "#0e4f66" },
-  { id: "#2aa7b8", label: "Ice aqua", hex: "#2aa7b8" },
+  { id: "#6b2a8c", label: "Deep purple", hex: "#6b2a8c" },
+  { id: "#2a4f86", label: "Night blue", hex: "#2a4f86" },
+  { id: "#a3347f", label: "Magenta", hex: "#a3347f" },
   { id: "#c2611f", label: "Glint", hex: "#c2611f" },
 ];
 
@@ -2718,7 +2734,7 @@ function SettingsView({ theme, onTheme, accent, onAccent, weekStart, onWeekStart
                   aria-controls={paneId(t.id)}
                   tabIndex={on ? 0 : -1}
                   onClick={() => setTab(t.id)}
-                  className={`fy-focus-in relative flex h-11 min-w-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-full px-2 text-[13.5px] font-medium sm:px-4 sm:text-[14.5px] transition-colors duration-300 md:flex-none md:justify-start ${on ? "text-[#f2fbfa]" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`fy-focus-in relative flex h-11 min-w-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-full px-2 text-[13.5px] font-medium sm:px-4 sm:text-[14.5px] transition-colors duration-300 md:flex-none md:justify-start ${on ? "text-[#f8f3fa]" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   {on ? <motion.span layoutId="fy-set-pill" className="fy-primary absolute inset-0 rounded-full" transition={{ type: "spring", bounce: 0, duration: 0.45 }} /> : null}
                   <Icon className="relative hidden h-[18px] w-[18px] flex-none sm:block" strokeWidth={1.9} aria-hidden="true" />
@@ -2934,7 +2950,7 @@ function Sidebar({ view, onGo, workspaceName, openCount, sprintPct }: { view: Vi
                       <Icon className={`h-[22px] w-[22px] flex-none transition-colors ${on ? "text-[var(--fy-mark)]" : ""}`} strokeWidth={1.7} />
                       {n.label}
                       {n.id === "tasks" ? (
-                        <motion.span key={openCount} initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ type: "spring", bounce: 0, duration: 0.45 }} className="ml-auto rounded-md bg-[var(--fy-950)] px-[7px] py-0.5 text-[10.5px] font-semibold text-[#effaf8]">
+                        <motion.span key={openCount} initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ type: "spring", bounce: 0, duration: 0.45 }} className="ml-auto rounded-md bg-[var(--fy-950)] px-[7px] py-0.5 text-[10.5px] font-semibold text-[#f5f0f7]">
                           {openCount}
                         </motion.span>
                       ) : null}
@@ -2947,17 +2963,17 @@ function Sidebar({ view, onGo, workspaceName, openCount, sprintPct }: { view: Vi
         ))}
       </div>
       <div className="fy-swirl mx-[18px] mt-auto rounded-[20px] px-4 pb-4 pt-[18px]">
-        <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-[#eef8f6] text-[#03141c]">
+        <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-[#f3eef6] text-[#0a0510]">
           <Flag className="h-[14px] w-[14px]" strokeWidth={2} />
         </span>
         <p className="mt-3 max-w-[9em] text-[19px] leading-[1.15] tracking-[-0.02em]">Sprint 1 wraps Friday</p>
-        <p className="mt-1.5 text-xs text-[#c0d9e0]">
+        <p className="mt-1.5 text-xs text-[#d6c8de]">
           {openCount} open tasks · {sprintPct}% shipped
         </p>
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[rgb(238_248_246/0.18)]">
-          <motion.div className="h-full origin-left rounded-full bg-[linear-gradient(90deg,#eef8f6,var(--fy-glint-soft))]" initial={{ scaleX: 0 }} animate={{ scaleX: sprintPct / 100 }} transition={{ duration: 1, ease: E_OUT, delay: 0.6 }} />
+          <motion.div className="h-full origin-left rounded-full bg-[linear-gradient(90deg,#f3eef6,var(--fy-glint-soft))]" initial={{ scaleX: 0 }} animate={{ scaleX: sprintPct / 100 }} transition={{ duration: 1, ease: E_OUT, delay: 0.6 }} />
         </div>
-        <button type="button" onClick={() => onGo("tasks")} className="mt-5 block w-full rounded-full bg-[var(--fy-800)] p-2.5 text-center text-[13.5px] font-semibold text-inherit transition-colors hover:bg-[var(--fy-700)] focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_#eef8f6]">
+        <button type="button" onClick={() => onGo("tasks")} className="mt-5 block w-full rounded-full bg-[var(--fy-800)] p-2.5 text-center text-[13.5px] font-semibold text-inherit transition-colors hover:bg-[var(--fy-700)] focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_#f3eef6]">
           Open board
         </button>
       </div>
@@ -3016,7 +3032,7 @@ function TabBar({ view, onGo, openCount }: { view: View; onGo: (v: View) => void
   };
 
   const cell = (on: boolean) =>
-    `fy-focus-in relative flex h-14 w-full flex-col items-center justify-center gap-1 rounded-full text-[11.5px] font-semibold leading-none transition-colors sm:text-[12.5px] ${on ? "text-[#f2fbfa]" : "text-muted-foreground hover:text-foreground"}`;
+    `fy-focus-in relative flex h-14 w-full flex-col items-center justify-center gap-1 rounded-full text-[11.5px] font-semibold leading-none transition-colors sm:text-[12.5px] ${on ? "text-[#f8f3fa]" : "text-muted-foreground hover:text-foreground"}`;
   const pill = <motion.span layoutId="fy-tab-pill" className="fy-primary absolute inset-0 rounded-full" transition={{ type: "spring", bounce: 0, duration: 0.45 }} />;
 
   return (
@@ -3102,7 +3118,7 @@ function TabBar({ view, onGo, openCount }: { view: View; onGo: (v: View) => void
                   <span className="relative">
                     <Icon className="h-5 w-5" strokeWidth={1.8} />
                     {n.id === "tasks" ? (
-                      <span className="absolute -right-3.5 -top-1.5 rounded-md bg-[var(--fy-950)] px-1 text-[9.5px] leading-[14px] text-[#effaf8] shadow-[0_0_0_2px_var(--card)]">{openCount}</span>
+                      <span className="absolute -right-3.5 -top-1.5 rounded-md bg-[var(--fy-950)] px-1 text-[9.5px] leading-[14px] text-[#f5f0f7] shadow-[0_0_0_2px_var(--card)]">{openCount}</span>
                     ) : null}
                   </span>
                   <span className="relative">{n.label}</span>
@@ -3188,7 +3204,7 @@ function Tray({ notes, people, onRead, onOpen, onClose, bellRef }: { notes: Noti
 
 const mailFor = (name: string) => `${(name.split(" ")[0] ?? "sam").toLowerCase().replace(/[^a-z0-9]+/g, "") || "sam"}@kobestar.com`;
 
-export default function FernlyDashboard({ accent: accentProp = "#1d8aa3", workspaceName = "Pipeline", userName = "Sam Hyde", theme: themeProp = "dark", className = "" }: FernlyDashboardProps) {
+export default function FernlyDashboard({ accent: accentProp = "#6b2a8c", workspaceName = "Pipeline", userName = "Sam Hyde", theme: themeProp = "dark", className = "" }: FernlyDashboardProps) {
   const [theme, setTheme] = useState<Theme>(themeProp);
   const [accent, setAccent] = useState(accentProp);
   const [weekStart, setWeekStart] = useState<0 | 1>(1);
@@ -3522,7 +3538,7 @@ export default function FernlyDashboard({ accent: accentProp = "#1d8aa3", worksp
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 10, transition: { duration: 0.3, ease: E_IN } }}
                 transition={{ type: "spring", bounce: 0, duration: 0.45 }}
-                className="max-w-full rounded-full bg-[linear-gradient(135deg,var(--fy-800),var(--fy-950))] px-[18px] py-3 text-sm font-medium text-[#f1fbfa] shadow-[0_16px_40px_-14px_rgb(6_43_48/0.6)]"
+                className="max-w-full rounded-full bg-[linear-gradient(135deg,var(--fy-800),var(--fy-950))] px-[18px] py-3 text-sm font-medium text-[#f7f2f9] shadow-[0_16px_40px_-14px_rgb(6_43_48/0.6)]"
               >
                 {toast.msg}
               </motion.p>
