@@ -32,9 +32,12 @@
 .mnav-open .mnav-btn span::before{top:0;transform:rotate(45deg)}
 .mnav-open .mnav-btn span::after{top:0;transform:rotate(-45deg)}
 @keyframes mnavIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}`;
+  var LINKS=[['ICM','/icm/'],['Tools','/tools/'],['Resources','/resources/'],['Pipeline','/pipeline/'],['Design','/design-formatting/'],['Workflows','/workflows/'],['Activity','/activity/'],['Intel','/intel/']];
   function init(){
     var hd=document.querySelector('header'),nav=hd&&hd.querySelector(':scope>nav');
-    if(!hd||!nav||hd.querySelector('.mnav-btn'))return;
+    if(!hd||!nav){if(!init.mo){init.mo=new MutationObserver(function(){if(document.querySelector('header>nav')){init.mo.disconnect();init()}});init.mo.observe(document.documentElement,{childList:true,subtree:true})}return}
+    if(hd.querySelector('.mnav-btn'))return;
+    if(!nav.querySelector('a')){var m=document.createElement('nav');m.className='mnav-list';m.innerHTML=LINKS.map(function(l){return '<a href="'+l[1]+'">'+l[0]+'</a>'}).join('');hd.appendChild(m);nav.classList.add('mnav-crumb');nav=m;css+='\n.mnav-list{display:none}@media(min-width:901px){.mnav-crumb{display:flex}}@media(max-width:900px){header.mnav-on>nav.mnav-crumb{display:none!important}header.mnav-on>nav.mnav-list>a{color:#fafafa}}'}
     var s=document.createElement('style');s.textContent=css;document.head.appendChild(s);
     hd.classList.add('mnav-on');
     var b=document.createElement('button');
