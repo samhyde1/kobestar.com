@@ -438,6 +438,19 @@ const STYLE = `
 .fy-root.fy-dark .bg-card:nth-child(5n){--ix:85%;--cx:30%;--cy:20%;--sy:0%;--ga:120deg}
 .fy-root.fy-dark .fy-ghost{--ix:70%;--cx:90%;--cy:90%;--ga:150deg}
 .fy-root.fy-dark .fy-ghost:hover{background-color:var(--fy-soft)}
+/* Sam, Dec 5: Ended Projects wears the whitest chart gradient (pale ice white into soft grey) with dark
+   text; Running Projects wears the chart's diagonal stripes, blurred so the title and number stay readable. */
+.fy-root .bg-card.fy-stat-ice:not(.fy-hero){color:#1c1f21;
+  background-image:radial-gradient(60% 50% at 20% 0%,rgb(255 255 255/.7),transparent 70%),linear-gradient(180deg,#eef2f4 0%,#d5dce0 55%,#a9b4bb 100%);
+  box-shadow:var(--fy-shadow),inset 0 1px 0 rgb(255 255 255/.6)}
+.fy-root .fy-stat-ice .text-muted-foreground{color:#4f565c}
+.fy-root .fy-stat-ice button:hover{background:#1c1f21;color:#eef2f4}
+.fy-root .bg-card.fy-stat-stripe:not(.fy-hero){position:relative;overflow:hidden;isolation:isolate;
+  background-image:linear-gradient(160deg,#2a2d31 0%,#1d1f22 100%)}
+.fy-root .fy-stat-stripe::before{content:"";position:absolute;inset:-14px;z-index:-1;pointer-events:none;
+  background:repeating-linear-gradient(-45deg,rgb(150 156 161/.55) 0 3px,transparent 3px 14px);filter:blur(2.5px)}
+.fy-root .fy-stat-stripe::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(75% 85% at 22% 50%,rgb(27 29 31/.6),transparent 75%)}
 .fy-swirl{position:relative;isolation:isolate;overflow:hidden;color:#eef1f2;background:var(--fy-deep)}
 .fy-swirl::before{content:"";position:absolute;inset:-40%;z-index:-1;background:
   repeating-radial-gradient(circle at 78% 70%,transparent 0 14px,var(--fy-swirl) 15px 16px),
@@ -758,9 +771,9 @@ interface Stats {
   pending: number;
 }
 
-function StatCard({ title, value, note, trend, hero, area, onOpen }: { title: string; value: number; note: string; trend?: number; hero?: boolean; area: string; onOpen: () => void }) {
+function StatCard({ title, value, note, trend, hero, look, area, onOpen }: { title: string; value: number; note: string; trend?: number; hero?: boolean; look?: "ice" | "stripe"; area: string; onOpen: () => void }) {
   return (
-    <Card as="article" area={area} lift className={`flex min-h-[150px] flex-col xl:min-h-[164px] ${hero ? "fy-hero" : ""}`}>
+    <Card as="article" area={area} lift className={`flex min-h-[150px] flex-col xl:min-h-[164px] ${hero ? "fy-hero" : ""} ${look ? `fy-stat-${look}` : ""}`}>
       <div className="flex items-start justify-between gap-2.5">
         <h2 className="text-[14.5px] font-medium tracking-[-0.015em] sm:text-[16.5px]">{title}</h2>
         <button
@@ -985,8 +998,8 @@ function DashboardView({ q, stats, projects, team, today, elapsed, running, meet
 
       <div className="fy-grid">
         <StatCard area="s1" hero title="Total Projects" value={stats.total} trend={5} note="Increased from last month" onOpen={() => onGo("tasks")} />
-        <StatCard area="s2" title="Ended Projects" value={stats.ended} trend={6} note="Increased from last month" onOpen={() => onGo("tasks")} />
-        <StatCard area="s3" title="Running Projects" value={stats.running} trend={2} note="Increased from last month" onOpen={() => onGo("tasks")} />
+        <StatCard area="s2" look="ice" title="Ended Projects" value={stats.ended} trend={6} note="Increased from last month" onOpen={() => onGo("tasks")} />
+        <StatCard area="s3" look="stripe" title="Running Projects" value={stats.running} trend={2} note="Increased from last month" onOpen={() => onGo("tasks")} />
         <StatCard area="s4" title="Pending Projects" value={stats.pending} note="Awaiting review" onOpen={() => onGo("tasks")} />
 
         <BarsCard />
