@@ -224,5 +224,6 @@ document.addEventListener('click',function(e){document.querySelectorAll('[data-s
 ['icmNav','toolsNav','intelNav'].forEach(function(id){var w=document.getElementById(id);if(!w)return;var b=w.querySelector('[data-megabtn]');b.addEventListener('click',function(e){e.stopPropagation();var was=w.classList.contains('open');['icmNav','toolsNav','intelNav'].forEach(function(x){var el=document.getElementById(x);if(el){el.classList.remove('open');var bb=el.querySelector('[data-megabtn]');if(bb)bb.setAttribute('aria-expanded','false')}});var res=document.getElementById('res');if(res){res.classList.remove('open');var rb=document.getElementById('resBtn');if(rb)rb.setAttribute('aria-expanded','false')}if(!was){w.classList.add('open');b.setAttribute('aria-expanded','true')}})});
 document.addEventListener('click',function(e){['icmNav','toolsNav','intelNav'].forEach(function(id){var w=document.getElementById(id);if(w&&!w.contains(e.target)){w.classList.remove('open');var bb=w.querySelector('[data-megabtn]');if(bb)bb.setAttribute('aria-expanded','false')}})});
 </script>
+<script src="/assets/mobilenav.js"></script>
 </body>
 </html>
